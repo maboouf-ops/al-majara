@@ -1343,7 +1343,7 @@ const P={x:0,z:14,y:0,ang:0,spd:0,walk:0};
 let player=makeChar(cur&&cur.look?cur.look:null,true);scene.add(player);
 const NPCS=[];
 const NPC_LOOKS=[[0,1,2,0,1,0,0,0],[1,1,0,1,1,0,1,0],[2,2,1,2,0,0,0,1],[3,0,3,3,1,0,1,1],[4,3,4,4,0,1,0,0],[1,0,2,5,0,0,1,0]];
-NPC_LOOKS.forEach((L,i)=>{
+if(false)NPC_LOOKS.forEach((L,i)=>{
  const a=i/NPC_LOOKS.length*Math.PI*2,r=24+((i*7)%14);
  const g=makeChar(L);scene.add(g);
  NPCS.push({g:g,x:Math.cos(a)*r,z:Math.sin(a)*r,tx:Math.cos(a+2)*r,tz:Math.sin(a+2)*r,ang:a,walk:0,spd:1.2+(i%3)*0.2});
