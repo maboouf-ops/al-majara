@@ -1599,7 +1599,18 @@ staleCheck();
  function loop(ts){
   requestAnimationFrame(loop);
   const t = (ts||0)/1000, dt = last ? Math.min(0.05, t-last) : 0.016; last = t;
-  if(window.__avatarReady && !bones){ collect(); applyCfg(window.__avatarCfg||null); hideBar(); topbar(); }
+  if(window.__avatarReady && !bones){
+   collect(); applyCfg(window.__avatarCfg||null); hideBar(); topbar();
+   const c=window.__avatarCfg||{};
+   if(!c.g){
+    window.__needCreator=1;
+    if(window.__avRoot) window.__avRoot.visible=false;
+    const pl=window.__w4player&&window.__w4player(); if(pl) pl.visible=false;
+    setTimeout(function(){ if(!window.__creatorOpened){ window.__creatorOpened=1; if(window.__openLook) window.__openLook(); } }, 600);
+   }
+  }
+  const cfgNow=window.__avatarCfg||{};
+  if(window.__avRoot) window.__avRoot.visible=!!cfgNow.g;
   if(!bones || !window.__avRoot) return;
   const hd=document.getElementById("hd");
   if(hd){
@@ -1715,7 +1726,7 @@ staleCheck();
    +'</div><p id="gNote" style="opacity:0;color:#ffd98f;font-size:12px;margin:12px 0 0">موديل الولد لسه مش جاهز — بنجهزه وننزّله قريب. اختار بنت دلوقتي.</p>';
   w.appendChild(box); document.body.appendChild(w);
   box.querySelector("#gBoy").onclick=function(){ box.querySelector("#gNote").style.opacity="1"; };
-  box.querySelector("#gGirl").onclick=function(){ c.g="girl"; save(c); w.remove(); creator(c); };
+  box.querySelector("#gGirl").onclick=function(){ c.g="girl"; save(c); window.__avatarCfg=c; apply(c); w.remove(); creator(c); };
  }
 
  function creator(c){
@@ -1743,7 +1754,7 @@ staleCheck();
   w.appendChild(box); document.body.appendChild(w);
   box.querySelector("#lkx").onclick=function(){ w.remove(); };
   box.querySelector("#lksave").onclick=function(){
-   c.name=box.querySelector("#lkname").value.slice(0,24); save(c); apply(c); w.remove();
+   c.name=box.querySelector("#lkname").value.slice(0,24); save(c); window.__avatarCfg=c; apply(c); w.remove();
   };
   box.querySelectorAll('input[type="range"]').forEach(function(inp){
    inp.oninput=function(){
@@ -1963,4 +1974,4 @@ LICENSE NOTES - third-party assets used by this app
    madjin/vrm-samples vroid/masc_vroid.vrm license Other, redistribution not granted.
 -->
 </body>
-   </html>
+</html>
