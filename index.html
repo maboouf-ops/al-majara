@@ -1739,6 +1739,96 @@ staleCheck();
  window.__openLook=open;
 })();
 
+/* ===== HUD: التاريخ الهجري والميلادي + الساعة + مواقيت الصلاة (الطور) ===== */
+(function(){
+ const LAT=28.24, LON=33.62, TZ=2;   /* الطور - جنوب سيناء */
+ const rad=Math.PI/180, deg=180/Math.PI;
+
+ function sunPos(y,m,d){
+  const jd=Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d-1524.5;
+  const n=jd-2451545.0;
+  const L=(280.460+0.9856474*n)%360;
+  const g=((357.528+0.9856003*n)%360)*rad;
+  const lam=(L+1.915*Math.sin(g)+0.020*Math.sin(2*g))*rad;
+  const eps=(23.439-0.0000004*n)*rad;
+  const dec=Math.asin(Math.sin(eps)*Math.sin(lam));
+  const ra=Math.atan2(Math.cos(eps)*Math.sin(lam),Math.cos(lam));
+  const eqt=(L-deg*ra+360)%360;
+  const eqtm=(eqt>180?eqt-360:eqt)*4; /* minutes */
+  return {dec:dec, eqt:eqtm};
+ }
+ function hourAngle(h,dec){
+  const c=(Math.sin(h*rad)-Math.sin(LAT*rad)*Math.sin(dec))/(Math.cos(LAT*rad)*Math.cos(dec));
+  if(c>1||c<-1) return null;
+  return Math.acos(c)*deg/15;
+ }
+ function fmt(h){
+  if(h===null||isNaN(h)) return "--:--";
+  let t=h+TZ-LON/15;
+  t=((t%24)+24)%24;
+  let hh=Math.floor(t), mm=Math.round((t-hh)*60);
+  if(mm===60){hh=(hh+1)%24;mm=0}
+  const ap=hh<12?"ص":"م";
+  let h12=hh%12; if(h12===0)h12=12;
+  return h12+":"+String(mm).padStart(2,"0")+" "+ap;
+ }
+ function times(now){
+  const s=sunPos(now.getFullYear(),now.getMonth()+1,now.getDate());
+  const noon=12-s.eqt/60;
+  const asrAlt=Math.atan(1/(1+Math.tan(Math.abs(LAT*rad-s.dec))))*deg;
+  const f=hourAngle(-18,s.dec), i=hourAngle(-17,s.dec), a=hourAngle(asrAlt,s.dec);
+  const sr=hourAngle(-0.833,s.dec);
+  return {
+   fajr: f===null?null:noon-f,
+   sunrise: sr===null?null:noon-sr,
+   dhuhr: noon,
+   asr: a===null?null:noon+a,
+   maghrib: sr===null?null:noon+sr,
+   isha: i===null?null:noon+i
+  };
+ }
+ function hijri(now){
+  try{
+   return new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"}).format(now);
+  }catch(e){
+   try{ return new Intl.DateTimeFormat("ar-SA-u-ca-islamic",{day:"numeric",month:"long",year:"numeric"}).format(now); }
+   catch(e2){ return ""; }
+  }
+ }
+ function greg(now){
+  try{ return new Intl.DateTimeFormat("ar-EG",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(now); }
+  catch(e){ return now.toDateString(); }
+ }
+
+ let el=null, tEl=null, pEl=null, lastDay=-1, cache=null;
+ function build(){
+  if(el||!document.body) return;
+  el=document.createElement("div"); el.id="hudclock";
+  el.style.cssText="position:fixed;top:64px;inset-inline-start:8px;z-index:9996;background:#0b1727d9;border:1px solid #ffffff26;border-radius:14px;padding:8px 12px;color:#eef4ff;font:600 12px/1.55 system-ui;text-align:start;max-width:230px;backdrop-filter:blur(4px)";
+  el.innerHTML='<div id="hcTime" style="font-size:15px;color:#ffe9a8"></div><div id="hcDate"></div><div id="hcHij" style="color:#b8e8c8"></div>'
+   +'<div id="hcPray" style="margin-top:6px;padding-top:6px;border-top:1px solid #ffffff1f;font-size:11.5px;line-height:1.7"></div>';
+  document.body.appendChild(el);
+  tEl=el.querySelector("#hcTime");
+ }
+ function tick(){
+  if(!document.body) return;
+  build(); if(!el) return;
+  const now=new Date();
+  tEl.textContent=now.toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"});
+  el.querySelector("#hcDate").textContent=greg(now);
+  el.querySelector("#hcHij").textContent=hijri(now);
+  const d=now.getDate();
+  if(d!==lastDay){
+   lastDay=d; cache=times(now);
+   const t=cache;
+   el.querySelector("#hcPray").innerHTML="🕌 الفجر "+fmt(t.fajr)+" · الظهر "+fmt(t.dhuhr)+"<br>العصر "+fmt(t.asr)+" · المغرب "+fmt(t.maghrib)+" · العشاء "+fmt(t.isha);
+  }
+  setTimeout(tick, 1000);
+ }
+ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",tick); else tick();
+ window.__prayerTimes=function(){ return times(new Date()); };
+})();
+
 let sid=null;try{sid=localStorage.getItem(KEY+"-s")}catch(e){}
 const sa=sid&&byId(sid);if(sa&&sa.st==="ok"&&!isBan(sa)){requestAnimationFrame(()=>enter(sa,true))}else loginUI();
 </script>
