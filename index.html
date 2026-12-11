@@ -135,10 +135,10 @@ header img,.lg,.lgo{width:30px;height:30px}
 
 </style>
 <script src="three.min.js"></script>
-<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE_M from "three";
-import {GLTFLoader} from "./GLTFLoader.js";
+import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
 window.THREE_M=THREE_M; window.GLTFLoader=GLTFLoader;
 </script>
 </head>
@@ -1191,7 +1191,7 @@ const carC=[[0.72,0.2,0.2],[0.18,0.32,0.6],[0.85,0.85,0.88],[0.2,0.5,0.35]];
   g.position.set(x,y,z);g.rotation.y=-a;world.add(g);
  }
  /* floating glow particles */
- const N=260,pos=new Float32Array(N*3);
+ const N=0,pos=new Float32Array(3);
  for(let i=0;i<N;i++){const a=Math.random()*6.283,r=Math.random()*70;
   pos[i*3]=Math.cos(a)*r;pos[i*3+1]=PLAZA_Y+0.6+Math.random()*7;pos[i*3+2]=Math.sin(a)*r}
  const pg=new T.BufferGeometry();pg.setAttribute("position",new T.BufferAttribute(pos,3));
@@ -1531,9 +1531,9 @@ window.__w4cd=v=>{camDist=v};
     m.scale.setScalar(s);
     m.position.y=-box.min.y*s;
     m.rotation.y=0;
-    grp=new T.Group(); grp.add(m); scene.add(grp);
+    grp=new T.Group(); grp.add(m); scene.add(grp);window.__avRoot=grp;window.__avModel=m;window.__w4P=P;window.__w4player=function(){return player};window.__w4look=function(){return cur&&cur.look||null};
     ready=true; window.__avatarReady=true; window.__avatarErr=null;
-   }, undefined, function(e){ window.__avatarErr=String(e&&e.message||e).slice(0,200); });
+   }, function(e){ if(window.__avProgress&&e&&e.total) window.__avProgress(e.loaded/e.total); }, function(e){ window.__avatarErr=String(e&&e.message||e).slice(0,200); });
   }catch(e){ window.__avatarErr=String(e).slice(0,200); }
  }
  function tick(){
@@ -1547,6 +1547,115 @@ window.__w4cd=v=>{camDist=v};
 })();
 })();
 staleCheck();
+
+
+/* ===== حركة إجرائية للأفاتار + شريط تحميل ===== */
+(function(){
+ const T3 = window.THREE;
+ const BN = {hips:"J_Bip_C_Hips",spine:"J_Bip_C_Spine",chest:"J_Bip_C_Chest",neck:"J_Bip_C_Neck",head:"J_Bip_C_Head",
+  lUpLeg:"J_Bip_L_UpperLeg",lLoLeg:"J_Bip_L_LowerLeg",lFoot:"J_Bip_L_Foot",
+  rUpLeg:"J_Bip_R_UpperLeg",rLoLeg:"J_Bip_R_LowerLeg",rFoot:"J_Bip_R_Foot",
+  lUpArm:"J_Bip_L_UpperArm",lLoArm:"J_Bip_L_LowerArm",lHand:"J_Bip_L_Hand",
+  rUpArm:"J_Bip_R_UpperArm",rLoArm:"J_Bip_R_LowerArm",rHand:"J_Bip_R_Hand"};
+ const AX = new T3.Vector3(1,0,0), AZ = new T3.Vector3(0,0,1);
+ const q = new T3.Quaternion();
+ let bones = null, rest = {}, phase = 0, last = 0, bar = null, txt = null, fill = null;
+
+ function showBar(){
+  if(bar || document.getElementById("avbar")) return;
+  bar = document.createElement("div"); bar.id = "avbar";
+  bar.style.cssText = "position:fixed;inset-inline:22px;bottom:120px;z-index:9998;background:#0b1727e6;border:1px solid #ffffff26;border-radius:14px;padding:10px 14px;color:#ffe9a8;font:600 13px/1.6 system-ui;text-align:center";
+  txt = document.createElement("div"); txt.textContent = "جاري تحميل الشخصية… 0%"; bar.appendChild(txt);
+  const track = document.createElement("div");
+  track.style.cssText = "height:6px;border-radius:99px;background:#ffffff22;margin-top:8px;overflow:hidden";
+  fill = document.createElement("div");
+  fill.style.cssText = "height:100%;width:0%;background:linear-gradient(90deg,#ffd98f,#7ef0c0);transition:width .2s";
+  track.appendChild(fill); bar.appendChild(track); document.body.appendChild(bar);
+ }
+ window.__avProgress = function(p){
+  if(window.__avatarReady) return;
+  showBar();
+  const pc = Math.max(1, Math.min(99, Math.round(p*100)));
+  if(txt) txt.textContent = "جاري تحميل الشخصية… " + pc + "%";
+  if(fill) fill.style.width = pc + "%";
+ };
+ function hideBar(){ if(bar){ bar.remove(); bar = null; txt = null; fill = null; } }
+
+ function collect(){
+  const m = window.__avModel; if(!m) return false;
+  bones = {};
+  m.traverse(function(o){ if(o.isBone && o.name){ for(const k in BN){ if(BN[k] === o.name) bones[k] = o; } } });
+  rest = {};
+  for(const k in bones) rest[k] = bones[k].quaternion.clone();
+  window.__avBones = Object.keys(bones).length;
+  return Object.keys(bones).length > 4;
+ }
+ function rot(k, axis, ang){
+  const b = bones[k]; if(!b || !rest[k]) return;
+  b.quaternion.copy(rest[k]); q.setFromAxisAngle(axis, ang); b.quaternion.multiply(q);
+ }
+ function loop(ts){
+  requestAnimationFrame(loop);
+  const t = (ts||0)/1000, dt = last ? Math.min(0.05, t-last) : 0.016; last = t;
+  if(window.__avatarReady && !bones){ collect(); tint(); hideBar(); topbar(); }
+  if(!bones || !window.__avRoot) return;
+  const hd=document.getElementById("hd");
+  if(hd){
+   const moving=(window.__w4P&&window.__w4P.spd>0.35);
+   hd.style.transition="opacity .25s";
+   hd.style.opacity = moving? "0":"1";
+   hd.style.pointerEvents = moving? "none":"";
+  }
+  const P = window.__w4P || {spd:0};
+  const sp = P.spd || 0, moving = sp > 0.12;
+  phase += dt * (moving ? 2.4 + sp*1.6 : 1.0);
+  const amp = moving ? Math.min(1, sp/2.6) * 0.62 : 0;
+  const sw = Math.sin(phase*3.1), sw2 = Math.sin(phase*3.1 + Math.PI);
+
+  rot("lUpLeg", AX, sw*amp);   rot("rUpLeg", AX, sw2*amp);
+  rot("lLoLeg", AX, Math.max(0,-sw)*amp*1.1); rot("rLoLeg", AX, Math.max(0,-sw2)*amp*1.1);
+  rot("lFoot", AX, -Math.max(0,-sw)*amp*0.4); rot("rFoot", AX, -Math.max(0,-sw2)*amp*0.4);
+  rot("lUpArm", AZ, -1.16); rot("rUpArm", AZ, 1.16);
+  const ar = Math.sin(phase*3.1)*amp*0.45;
+  if(bones.lUpArm) bones.lUpArm.quaternion.multiply(q.setFromAxisAngle(AX, ar));
+  if(bones.rUpArm) bones.rUpArm.quaternion.multiply(q.setFromAxisAngle(AX, -ar));
+  rot("lLoArm", AZ, -0.14); rot("rLoArm", AZ, 0.14);
+  const br = Math.sin(t*1.5) * 0.02 * (moving ? 0.3 : 1);
+  rot("chest", AX, br + (moving ? 0.05 : 0));
+  rot("spine", AX, moving ? 0.03 : 0);
+  rot("head", AX, -br*0.5);
+ }
+
+ function tint(){
+  const look = (window.__w4look && window.__w4look()) || null;
+  const m = window.__avModel; if(!m || !look) return;
+  const HCC=[[0.12,0.1,0.09],[0.29,0.18,0.11],[0.54,0.35,0.17],[0.85,0.7,0.42],[0.71,0.25,0.18]];
+  const SHC=[[0.18,0.44,0.66],[0.18,0.55,0.34],[0.71,0.34,0.23],[0.61,0.44,0.07],[0.48,0.31,0.63],[0.12,0.44,0.47]];
+  const hc=HCC[(look[2]|0)%5]||HCC[0], sc=SHC[(look[3]|0)%6]||SHC[0];
+  m.traverse(function(o){
+   if(!o.isMesh || !o.material) return;
+   const arr = Array.isArray(o.material)?o.material:[o.material];
+   arr.forEach(function(mt){
+    const n=(mt.name||"")+" "+(o.name||"");
+    if(/hair/i.test(n) && mt.color) mt.color.setRGB(hc[0]*1.4, hc[1]*1.4, hc[2]*1.4);
+    else if(/tops/i.test(n) && mt.color) mt.color.setRGB(sc[0]*1.3, sc[1]*1.3, sc[2]*1.3);
+    else if(/bottoms/i.test(n) && mt.color) mt.color.setRGB(0.24,0.28,0.46);
+   });
+  });
+ }
+ function topbar(){
+  if(document.getElementById("navdot")) return;
+  const hd = document.getElementById("hd"); if(!hd) return;
+  const b = document.createElement("button");
+  b.id="navdot"; b.type="button"; b.textContent="⋮";
+  b.style.cssText="position:fixed;top:8px;inset-inline-start:8px;z-index:9999;width:38px;height:38px;border-radius:50%;border:1px solid #ffffff33;background:#0b1727cc;color:#ffe9a8;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center";
+  b.onclick=function(){ hd.hidden = !hd.hidden; b.textContent = hd.hidden? "⋮" : "×"; };
+  document.body.appendChild(b);
+  window.__navdot=b;
+ }
+
+ requestAnimationFrame(loop);
+})();
 
 let sid=null;try{sid=localStorage.getItem(KEY+"-s")}catch(e){}
 const sa=sid&&byId(sid);if(sa&&sa.st==="ok"&&!isBan(sa)){requestAnimationFrame(()=>enter(sa,true))}else loginUI();
