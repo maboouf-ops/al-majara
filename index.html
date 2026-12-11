@@ -953,6 +953,27 @@ dsg=function(p){
 })();
 
 /* ================== المرحلة ٣ — عالم ثلاثي الأبعاد حقيقي ================== */
+/* ===== كشف النسخ القديمة (ملف محفوظ على التليفون بدل الموقع) ===== */
+const LIVE_URL="https://maboouf-ops.github.io/al-majara/";
+const BUILD="b4";
+(function(){
+ const proto=location.protocol;
+ if(proto==="content:"||proto==="file:"||!location.hostname)return;
+ if(/^maboouf-ops\.github\.io$/.test(location.hostname))return;
+})();
+function staleCheck(){
+ const proto=location.protocol;
+ if(!(proto==="content:"||proto==="file:"||!location.hostname))return;
+ const d=document.createElement("div");d.id="w3stale";
+ d.style.cssText="position:fixed;inset-inline:0;top:0;z-index:99999;background:#e0b84a;color:#0b1727;font:600 13px/1.5 system-ui;padding:10px 14px;text-align:center;box-shadow:0 3px 10px #0004";
+ d.innerHTML='<div>إنت بتفتح نسخة قديمة محفوظة على التليفون، مش النسخة الحقيقية. النسخة اللي بتتحدّث هي:</div>'
+  +'<a href="'+LIVE_URL+'" style="display:inline-block;margin-top:6px;background:#0b1727;color:#ffe9a8;padding:7px 14px;border-radius:10px;text-decoration:none;direction:ltr">maboouf-ops.github.io/al-majara</a>'
+  +'<div style="margin-top:6px;font-weight:400;font-size:11px">اضغط الرابط وافتحه في Chrome مرة واحدة، واحفظه في الشاشة الرئيسية.</div>'
+  +'<button onclick="this.parentNode.remove()" style="position:absolute;inset-inline-end:8px;top:8px;background:#0b1727;color:#fff;border:0;border-radius:8px;padding:4px 9px;font-size:12px">×</button>';
+ document.addEventListener("DOMContentLoaded",()=>document.body.appendChild(d));
+ if(document.body)document.body.appendChild(d);
+}
+
 (function(){
 if(window.__w3)return;window.__w3=1;
 
@@ -1291,23 +1312,30 @@ const keys={};
 addEventListener("keydown",e=>{const k=e.key.toLowerCase();keys[k]=1;if(k==="enter")tryEnter();
  if(k==="arrowup"||k==="arrowdown"||k==="arrowleft"||k==="arrowright")e.preventDefault()});
 addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=0});
-let joy=null,drag=null;
+let joy=null,drag=null;const ptrs=new Map();let pinch=null;
 function lpos(e){const r=cv3.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
 cv3.addEventListener("pointerdown",e=>{
  const[x,y]=lpos(e),h=cv3.clientHeight,w=cv3.clientWidth;
+ ptrs.set(e.pointerId,[x,y]);
+ if(ptrs.size>=2){const a=[...ptrs.values()];pinch={d:Math.max(10,Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])),base:camDist};joy=null;drag=null;return}
  if(y>h-150&&(x<150||x>w-150)){joy={x,y,dx:0,dy:0,id:e.pointerId};cv3.setPointerCapture(e.pointerId)}
  else{drag={x,y,id:e.pointerId};cv3.setPointerCapture(e.pointerId)}});
 cv3.addEventListener("pointermove",e=>{
  const[x,y]=lpos(e);
+ if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,[x,y]);
+ if(pinch&&ptrs.size>=2){const a=[...ptrs.values()],d=Math.max(10,Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]));
+  camDist=clamp(pinch.base*pinch.d/d,4,22);return}
  if(joy&&e.pointerId===joy.id){joy.dx=clamp((x-joy.x)/55,-1,1);joy.dy=clamp((y-joy.y)/55,-1,1)}
  if(drag&&e.pointerId===drag.id){camYaw-=(x-drag.x)*0.006;camPitch=clamp(camPitch+(y-drag.y)*0.004,0.06,1.15);drag.x=x;drag.y=y}});
-const endP=e=>{if(joy&&e.pointerId===joy.id)joy=null;if(drag&&e.pointerId===drag.id)drag=null};
+const endP=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;
+ if(joy&&e.pointerId===joy.id)joy=null;if(drag&&e.pointerId===drag.id)drag=null};
 cv3.addEventListener("pointerup",endP);cv3.addEventListener("pointercancel",endP);
 cv3.addEventListener("wheel",e=>{e.preventDefault();camDist=clamp(camDist+e.deltaY*0.01,4,20)},{passive:false});
 
 /* ---------- HUD ---------- */
 const hud=document.createElement("div");hud.id="w3hud";
 hud.innerHTML='<div id="w3joy"><i></i></div><button id="w3enter" hidden>ادخل</button>'
+ +'<div id="w3z"><button id="w3zin" aria-label="تكبير">+</button><button id="w3zout" aria-label="تصغير">−</button></div>'
  +'<div id="w3tip">اسحب لتلف الكاميرا · عصا التحكم للمشي · اقترب من أي مبنى للدخول</div>';
 document.body.appendChild(hud);
 const s2=document.createElement("style");
@@ -1315,6 +1343,9 @@ s2.textContent="#w3hud{position:fixed;inset:0;pointer-events:none;z-index:6}"
 +"#w3joy{position:absolute;bottom:26px;inset-inline-start:26px;width:112px;height:112px;border-radius:50%;background:#0b172755;border:2px solid #ffffff66;display:none}"
 +"#w3joy i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#e0b84acc;border:2px solid #fff8}"
 +"#w3enter{position:absolute;bottom:120px;left:50%;transform:translateX(-50%);pointer-events:auto;font:600 16px system-ui;padding:10px 24px;border-radius:14px;border:2px solid #e0b84a;background:#0b1727dd;color:#fff;display:none}"
++"#w3z{position:absolute;bottom:150px;inset-inline-end:16px;display:flex;flex-direction:column;gap:10px;pointer-events:auto}"
++"#w3z button{width:46px;height:46px;border-radius:50%;border:2px solid #ffffff66;background:#0b1727aa;color:#fff;font:600 22px/1 system-ui;touch-action:manipulation}"
++"#w3z button:active{background:#e0b84a;color:#0b1727}"
 +"#w3tip{position:absolute;top:58px;left:50%;transform:translateX(-50%);background:#0b1727aa;color:#fff;font:12px system-ui;padding:4px 10px;border-radius:10px;white-space:nowrap}";
 document.head.appendChild(s2);
 const joyEl=hud.querySelector("#w3joy"),joyKnob=joyEl.querySelector("i"),enterBtn=hud.querySelector("#w3enter"),tipEl=hud.querySelector("#w3tip");
@@ -1327,6 +1358,10 @@ function doEnter(b){
  else openDash("home");
 }
 enterBtn.onclick=()=>tryEnter();
+const zin=hud.querySelector("#w3zin"),zout=hud.querySelector("#w3zout");
+const zb=(d)=>{camDist=clamp(camDist+d,4,22)};
+zin.addEventListener("pointerdown",e=>{e.preventDefault();zb(-1.6)});
+zout.addEventListener("pointerdown",e=>{e.preventDefault();zb(1.6)});
 if(window.matchMedia&&window.matchMedia("(pointer:coarse)").matches)joyEl.style.display="block";
 setTimeout(()=>{tipEl.style.transition="opacity .6s";tipEl.style.opacity="0"},7000);
 
@@ -1493,6 +1528,8 @@ frame=function(t){frame3(t)};
 initGL();
 requestAnimationFrame(frame3);
 })();
+
+staleCheck();
 
 let sid=null;try{sid=localStorage.getItem(KEY+"-s")}catch(e){}
 const sa=sid&&byId(sid);if(sa&&sa.st==="ok"&&!isBan(sa)){requestAnimationFrame(()=>enter(sa,true))}else loginUI();
