@@ -333,7 +333,7 @@ if(a.st==="pend")return loginUI("حسابك قيد المراجعة من الإ�
 if(a.st==="rej")return loginUI("لم يتم قبول حسابك بسبب: "+(a.rj||"غير محدد"));
 if(isBan(a))return loginUI("حسابك محظور ("+banTxt(a)+").");
 enter(a,rem)}
-function enter(a,rem){cur=a;a.on=1;if(a.px===undefined)spawn(a);try{if(rem)localStorage.setItem(KEY+"-s",a.id)}catch(e){}
+function enter(a,rem){cur=a;window.cur=a;window.S=S;setTimeout(function(){var h=document.getElementById('hd');if(h)h.hidden=true;},0);a.on=1;if(a.px===undefined)spawn(a);try{if(rem)localStorage.setItem(KEY+"-s",a.id)}catch(e){}
 $("#au").hidden=true;$("#hd").hidden=false;$("#who").textContent=a.n+" · "+a.r;hdr();rs();cam.x=sx(a.px,a.py);cam.y=sy(a.px,a.py)-40;cam.z=Math.min(1,Math.max(.5,W/900));save();toast("أهلاً "+a.n+" 👋");
 if(S.notes.some(n=>n.id===a.id&&!n.rd))setTimeout(()=>toast("🔔 عندك إشعارات جديدة"),3000)}
 function hdr(){const un=S.notes.filter(n=>n.id===cur.id&&!n.rd).length;$("#hb").innerHTML=`<button data-a="dash">📊 لوحتي</button>${cur.t==="adm"?'<button data-a="addp">➕ إضافة شخص</button>':""}<button data-a="bell">🔔${un?`<span class="bd">${un}</span>`:""}</button><button data-a="mylook">🧑‍🎨 شخصيتي</button><button data-a="contact">📞</button><button data-a="zi" aria-label="تكبير">＋</button><button data-a="zo" aria-label="تصغير">－</button><button data-a="out">خروج</button>`}
@@ -1870,6 +1870,82 @@ staleCheck();
  window.__prayerTimes=function(){ return times(new Date()); };
 })();
 
+/* ===== لوحة جانبية بدل الشريط العلوي ===== */
+(function(){
+ const css = ''
+ +'#hd{position:fixed!important;top:0;bottom:0;inset-inline-start:0;width:280px;max-width:84vw;display:flex!important;flex-direction:column;align-items:stretch;gap:6px;padding:14px 12px 18px;overflow:auto;background:#0b1727f7;border-inline-end:2px solid var(--gold);z-index:9998;box-shadow:6px 0 24px #0007}'
+ +'#hd[hidden]{display:none!important}'
+ +'#hd button{width:100%;text-align:start;justify-content:flex-start}'
+ +'#navdot{top:8px!important;inset-inline-start:8px!important;width:42px!important;height:42px!important;font-size:22px!important}'
+ +'#w4zin,#w4zout{display:none!important}'
+ +'#hdprof{display:flex;align-items:center;gap:10px;padding:6px 4px 12px;border-bottom:1px solid #ffffff26;margin-bottom:6px}'
+ +'#hdprof img,#hdprof .av{width:52px;height:52px;border-radius:50%;object-fit:cover;background:#ffffff18;display:flex;align-items:center;justify-content:center;font-size:22px}'
+ +'#hdprof .nm{font:700 15px/1.4 system-ui;color:#ffe9a8}'
+ +'#hdprof .st{font:600 11px/1.4 system-ui;color:#b8e8c8;opacity:.9}';
+ const st=document.createElement("style"); st.textContent=css; document.head.appendChild(st);
+
+ function profBlock(){
+  let u=null; try{ u=window.cur||null; }catch(e){}
+  const d=document.createElement("div"); d.id="hdprof";
+  const nm=(u&&(u.n||u.full||u.name))||"مستخدم";
+  const stage=(u&&(u.g||u.stage||""))||"";
+  const pic=(u&&(u.pic||u.img))||"";
+  d.innerHTML=(pic?'<img src="'+pic+'" alt="">':'<div class="av">🧑</div>')
+   +'<div><div class="nm">'+nm+'</div><div class="st">'+stage+'</div></div>';
+  return d;
+ }
+ function myDataBtn(){
+  const b=document.createElement("button"); b.id="hddata"; b.textContent="🗂 بياناتي";
+  b.onclick=function(){ openData(); };
+  return b;
+ }
+ function openData(){
+  if(document.getElementById("datasheet")) return;
+  let u=null; try{ u=window.cur||null; }catch(e){}
+  const w=document.createElement("div"); w.id="datasheet";
+  w.style.cssText="position:fixed;inset:0;z-index:99999;background:#000a;display:flex;align-items:flex-end";
+  w.onclick=function(e){ if(e.target===w) w.remove(); };
+  const box=document.createElement("div");
+  box.style.cssText="background:#0b1727;color:#fff;width:100%;border-radius:18px 18px 0 0;padding:16px;font:600 13px/1.6 system-ui;max-height:78vh;overflow:auto";
+  box.innerHTML='<div style="display:flex;gap:8px;align-items:center"><h3 style="margin:0;flex:1;color:#ffe9a8">🗂 بياناتي</h3>'
+   +'<button id="dsave" style="background:#ffd98f;color:#0b1727;border:0;border-radius:10px;padding:8px 14px;font:700 13px system-ui">حفظ</button>'
+   +'<button id="dx" style="background:#ffffff18;color:#fff;border:0;border-radius:10px;padding:8px 12px;font:600 13px system-ui">إغلاق</button></div>'
+   +'<div style="margin-top:12px;opacity:.8">الاسم</div><input id="dn" value="'+((u&&(u.n||u.full))||"").replace(/"/g,"&quot;")+'" style="width:100%;padding:10px;border-radius:10px;border:1px solid #ffffff33;background:#ffffff0f;color:#fff;font:600 14px system-ui">'
+   +'<div style="margin-top:10px;opacity:.8">الهاتف</div><input id="dp" value="'+((u&&u.ph)||"")+'" style="width:100%;padding:10px;border-radius:10px;border:1px solid #ffffff33;background:#ffffff0f;color:#fff;font:600 14px system-ui">'
+   +'<p style="opacity:.6;font-size:11px;margin:12px 0 0">أي تعديل بيتبعت للإدارة كإشعار للمراجعة.</p>';
+  w.appendChild(box); document.body.appendChild(w);
+  box.querySelector("#dx").onclick=function(){ w.remove(); };
+  box.querySelector("#dsave").onclick=function(){
+   const n=box.querySelector("#dn").value.trim(), p=box.querySelector("#dp").value.trim();
+   try{
+    if(u){ if(u.n!==undefined)u.n=n; if(u.full!==undefined)u.full=n; if(u.ph!==undefined)u.ph=p; }
+    const S=window.S||null;
+    if(S&&S.notes&&u){ S.notes.push({id:u.id, ti:"طلب تعديل بيانات", dt:new Date().toISOString().slice(0,10), by:n+" · "+p, rd:false}); }
+    localStorage.setItem("mj-mydata-"+((u&&u.id)||"guest"), JSON.stringify({n:n,ph:p}));
+   }catch(e){}
+   w.remove();
+  };
+ }
+ function decorate(){
+  const hd=document.getElementById("hd");
+  if(!hd) return;
+  const old=document.getElementById("hdprof");
+  const fresh=profBlock();
+  if(old) hd.replaceChild(fresh, old); else hd.insertBefore(fresh, hd.firstChild);
+  if(!document.getElementById("hddata")){ const b=myDataBtn(); hd.appendChild(b); }
+  const clock=document.getElementById("hudclock");
+  if(clock && clock.parentNode!==hd){ hd.appendChild(clock); clock.style.position="static"; clock.style.maxWidth="100%"; clock.style.marginTop="8px"; }
+ }
+ const mo=new MutationObserver(decorate);
+ document.addEventListener("DOMContentLoaded", function(){
+  const hd=document.getElementById("hd");
+  if(hd){ mo.observe(hd,{childList:true}); decorate(); }
+  if(hd) hd.hidden=true;
+  const dot=document.getElementById("navdot");
+  if(dot){ const old=dot.onclick; dot.onclick=function(e){ if(old) old.call(this,e); decorate(); }; }
+ });
+})();
+
 let sid=null;try{sid=localStorage.getItem(KEY+"-s")}catch(e){}
 const sa=sid&&byId(sid);if(sa&&sa.st==="ok"&&!isBan(sa)){requestAnimationFrame(()=>enter(sa,true))}else loginUI();
 </script>
@@ -1887,4 +1963,4 @@ LICENSE NOTES - third-party assets used by this app
    madjin/vrm-samples vroid/masc_vroid.vrm license Other, redistribution not granted.
 -->
 </body>
-</html>
+   </html>
