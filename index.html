@@ -333,7 +333,7 @@ if(a.st==="pend")return loginUI("حسابك قيد المراجعة من الإ�
 if(a.st==="rej")return loginUI("لم يتم قبول حسابك بسبب: "+(a.rj||"غير محدد"));
 if(isBan(a))return loginUI("حسابك محظور ("+banTxt(a)+").");
 enter(a,rem)}
-function enter(a,rem){cur=a;window.cur=a;window.S=S;setTimeout(function(){var h=document.getElementById('hd');if(h)h.hidden=true;},0);a.on=1;if(a.px===undefined)spawn(a);try{if(rem)localStorage.setItem(KEY+"-s",a.id)}catch(e){}
+function enter(a,rem){cur=a;window.cur=a;window.S=S;window.__inWorld=true;setTimeout(function(){var h=document.getElementById('hd');if(h)h.hidden=true;},0);a.on=1;if(a.px===undefined)spawn(a);try{if(rem)localStorage.setItem(KEY+"-s",a.id)}catch(e){}
 $("#au").hidden=true;$("#hd").hidden=false;$("#who").textContent=a.n+" · "+a.r;hdr();rs();cam.x=sx(a.px,a.py);cam.y=sy(a.px,a.py)-40;cam.z=Math.min(1,Math.max(.5,W/900));save();toast("أهلاً "+a.n+" 👋");
 if(S.notes.some(n=>n.id===a.id&&!n.rd))setTimeout(()=>toast("🔔 عندك إشعارات جديدة"),3000)}
 function hdr(){const un=S.notes.filter(n=>n.id===cur.id&&!n.rd).length;$("#hb").innerHTML=`<button data-a="dash">📊 لوحتي</button>${cur.t==="adm"?'<button data-a="addp">➕ إضافة شخص</button>':""}<button data-a="bell">🔔${un?`<span class="bd">${un}</span>`:""}</button><button data-a="mylook">🧑‍🎨 شخصيتي</button><button data-a="contact">📞</button><button data-a="zi" aria-label="تكبير">＋</button><button data-a="zo" aria-label="تصغير">－</button><button data-a="out">خروج</button>`}
@@ -1614,7 +1614,7 @@ staleCheck();
   if(window.__avatarReady && !bones){
    collect(); applyCfg(window.__avatarCfg||null); hideBar(); topbar();
    const c=window.__avatarCfg||{};
-   if(!c.g){
+   if(!c.g && window.__inWorld){
     window.__needCreator=1;
     if(window.__avRoot) window.__avRoot.visible=false;
     const pl=window.__w4player&&window.__w4player(); if(pl) pl.visible=false;
@@ -1995,4 +1995,4 @@ LICENSE NOTES - third-party assets used by this app
    madjin/vrm-samples vroid/masc_vroid.vrm license Other, redistribution not granted.
 -->
 </body>
-</html>
+                                                      </html>
