@@ -778,7 +778,7 @@ return `<ul>${l.map(r=>`<li><div class="row"><span style="flex:1">${esc(r.ti)}<s
 md(`<h2>📅 ${TT("تقارير شهر","Reports by month")}</h2><input type="month" id="rpmi" value="${ym()}" data-ch="rpm"><div id="rpml">${mk2(ym())}</div>`);ACT._mk=mk2};
 if(!T_ALL.find(x=>x[0]==="mgr"))T_ALL.push(["mgr","🛡️ "+TT("المديرون","Managers")]);
 if(TABS.adm.indexOf("mgr")<0)TABS.adm.splice(TABS.adm.indexOf("usr")+1,0,"mgr");
-if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{try{r.update()}catch(e){}}).catch(()=>{})})}
 applyDir();
 setTimeout(()=>{applyDir();applyI18n()},0);
 /* اختيار العضو بالاسم الكامل أو اسم المستخدم كذلك */
