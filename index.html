@@ -1109,7 +1109,7 @@ function buildChunkData(cx,cz){
 
 /* ---------- static data: buildings + water + avatar ---------- */
 const B={pos:[],nor:[],col:[]};
-function box(x,y,z,w,h,d,c,roof){
+function box(x,y,z,w,h,d,c,roof,door){
  const x0=x-w/2,x1=x+w/2,z0=z-d/2,z1=z+d/2,y0=y,y1=y+h;
  const q=(a,b,cc,dd,n,c2)=>{B.pos.push(...a,...b,...cc,...a,...cc,...dd);
   for(let i=0;i<6;i++)B.nor.push(...n);for(let i=0;i<6;i++)B.col.push(...c2)};
@@ -1118,8 +1118,8 @@ function box(x,y,z,w,h,d,c,roof){
  q([x1,y1,z1],[x1,y1,z0],[x1,y0,z0],[x1,y0,z1],[1,0,0],c.map(v=>v*0.88));
  q([x0,y1,z0],[x0,y1,z1],[x0,y0,z1],[x0,y0,z0],[-1,0,0],c.map(v=>v*0.88));
  q([x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1],[0,1,0],roof||c.map(v=>v*1.14));
- const dc=[0.24,0.17,0.11];
- q([x-w*0.1,y+2.7,z1+0.06],[x+w*0.1,y+2.7,z1+0.06],[x+w*0.1,y,z1+0.06],[x-w*0.1,y,z1+0.06],[0,0,1],dc);
+ if(door){const dc=[0.24,0.17,0.11],dh=Math.min(2.7,h*0.62);
+  q([x-w*0.1,y+dh,z1+0.06],[x+w*0.1,y+dh,z1+0.06],[x+w*0.1,y,z1+0.06],[x-w*0.1,y,z1+0.06],[0,0,1],dc);}
 }
 function tri(a,b,c,n,col){
  B.pos.push(...a,...b,...c);for(let i=0;i<3;i++)B.nor.push(...n);for(let i=0;i<3;i++)B.col.push(...col)}
@@ -1134,7 +1134,7 @@ function gable(x,y,z,w,d,hgt,c){
 }
 BLDS.forEach(b=>{
  box(b.x,b.h0-0.45,b.z,b.w+1.9,0.55,b.d+1.9,b.c.map(v=>v*0.6));
- box(b.x,b.h0,b.z,b.w,b.h,b.d,b.c);
+ box(b.x,b.h0,b.z,b.w,b.h,b.d,b.c,null,true);
  gable(b.x,b.h0+b.h,b.z,b.w+1.2,b.d+1.2,2.6,[0.6,0.33,0.27]);
  box(b.x,b.h0+b.h*0.66,b.z+b.d/2+0.09,b.w*0.6,1.0,0.14,[0.87,0.71,0.24]);
  box(b.x+b.w*0.34,b.h0+b.h+2.2,b.z,b.w*0.05,3.4,b.d*0.05,[0.86,0.86,0.9]);
@@ -1234,8 +1234,8 @@ function avatarGeom(look){
 /* ---------- GL ---------- */
 const VS=`attribute vec3 p;attribute vec3 n;attribute vec3 c;uniform mat4 mvp;uniform mat4 m;uniform vec3 cam;varying vec3 vn;varying vec3 vc;varying float vd;
 void main(){vec4 w=m*vec4(p,1.0);gl_Position=mvp*w;vn=mat3(m[0].xyz,m[1].xyz,m[2].xyz)*n;vc=c;vd=length(w.xyz-cam);}`;
-const FS=`precision mediump float;varying vec3 vn;varying vec3 vc;varying float vd;uniform vec3 light;uniform vec3 fog;uniform vec2 fr;
-void main(){vec3 N=normalize(vn);float d=max(dot(N,normalize(light)),0.0);float a=0.45+0.55*d;
+const FS=`precision mediump float;varying vec3 vn;varying vec3 vc;varying float vd;uniform vec3 light;uniform vec3 fog;uniform vec2 fr;uniform float toon;
+void main(){vec3 N=normalize(vn);float d=max(dot(N,normalize(light)),0.0);float a=0.45+0.55*d; if(toon>0.5){a=(d>0.58?1.05:(d>0.20?0.86:0.74));}
 vec3 col=vc*a+vec3(0.05,0.06,0.08)*(1.0-d);float f=clamp((vd-fr.x)/(fr.y-fr.x),0.0,1.0);gl_FragColor=vec4(mix(col,fog,f),1.0);}`;
 
 let gl=null,prog=null,A=null,U=null,bbuf=null,wbuf=null,abuf=null,acount=0,bcount=0,wcount=0;
@@ -1273,7 +1273,7 @@ function initGL(){
  if(!gl.getProgramParameter(prog,gl.LINK_STATUS)){window.__glErr="link:"+gl.getProgramInfoLog(prog);return false}
  A={p:gl.getAttribLocation(prog,"p"),n:gl.getAttribLocation(prog,"n"),c:gl.getAttribLocation(prog,"c")};
  U={mvp:gl.getUniformLocation(prog,"mvp"),m:gl.getUniformLocation(prog,"m"),cam:gl.getUniformLocation(prog,"cam"),
-    light:gl.getUniformLocation(prog,"light"),fog:gl.getUniformLocation(prog,"fog"),fr:gl.getUniformLocation(prog,"fr")};
+    light:gl.getUniformLocation(prog,"light"),fog:gl.getUniformLocation(prog,"fog"),fr:gl.getUniformLocation(prog,"fr"),toon:gl.getUniformLocation(prog,"toon")};
  bbuf={p:makeBuf(B.pos),n:makeBuf(B.nor),c:makeBuf(B.col)};bcount=B.pos.length/3;
  wbuf={p:makeBuf(WATER),n:makeBuf(WATERN),c:makeBuf(WATERC)};wcount=WATER.length/3;
  abuf={p:gl.createBuffer(),n:gl.createBuffer(),c:gl.createBuffer()};
@@ -1307,7 +1307,7 @@ function setAvatar(){
 
 /* ---------- player / camera / input ---------- */
 const P={x:0,z:14,y:0,ang:0,spd:0,walk:0};
-let camYaw=0,camPitch=0.25,camDist=7.4;
+let camYaw=0,camPitch=0.25,camDist=7.4,TOON=1;
 const keys={};
 addEventListener("keydown",e=>{const k=e.key.toLowerCase();keys[k]=1;if(k==="enter")tryEnter();
  if(k==="arrowup"||k==="arrowdown"||k==="arrowleft"||k==="arrowright")e.preventDefault()});
@@ -1483,7 +1483,7 @@ function frame3b(t){
  const rot=[Math.cos(P.ang),0,-Math.sin(P.ang),0,0,1,0,0,Math.sin(P.ang),0,Math.cos(P.ang),0,P.x,P.y+bob,P.z,1];
  draw(abuf,acount,rot);
  window.__tp=(x,z)=>{P.x=x;P.z=z;P.y=terrainH(x,z)};
- window.__cam=(y,pt)=>{camYaw=y;camPitch=pt};
+ window.__cam=(y,pt)=>{camYaw=y;camPitch=pt};window.__cd=v=>{camDist=v};window.__toon=v=>{TOON=v?1:0};window.__ag=l=>avatarGeom(l);window.__rebuild=()=>setAvatar();
  window.__st={p:[+P.x.toFixed(1),+P.y.toFixed(1),+P.z.toFixed(1)],cam:camPos.map(v=>+v.toFixed(1)),bld:bcount,water:wcount,av:acount,chunks:Object.keys(cache).length,err:gl.getError()};
 }
 
