@@ -1139,48 +1139,120 @@ const carC=[[0.72,0.2,0.2],[0.18,0.32,0.6],[0.85,0.85,0.88],[0.2,0.5,0.35]];
 const SKC=[[0.96,0.83,0.7],[0.91,0.72,0.56],[0.78,0.56,0.37],[0.64,0.42,0.25],[0.43,0.27,0.16]];
 const HCC=[[0.12,0.1,0.09],[0.29,0.18,0.11],[0.54,0.35,0.17],[0.85,0.7,0.42],[0.71,0.25,0.18]];
 const SHC=[[0.18,0.44,0.66],[0.18,0.55,0.34],[0.71,0.34,0.23],[0.61,0.44,0.07],[0.48,0.31,0.63],[0.12,0.44,0.47]];
-function makeChar(look){
+function gradTex(){
+ const d=new Uint8Array([70,140,205,255]);
+ const t=new T.DataTexture(d,4,1,T.RedFormat);t.needsUpdate=true;
+ t.minFilter=T.NearestFilter;t.magFilter=T.NearestFilter;return t;
+}
+const GT=gradTex();
+function tm(c){return new T.MeshToonMaterial({color:new T.Color(c[0],c[1],c[2]),gradientMap:GT})}
+function sph(parent,c,rx,ry,rz,x,y,z,seg){
+ const m=new T.Mesh(new T.SphereGeometry(1,seg||14,seg?Math.max(6,seg-4):10),tm(c));
+ m.scale.set(rx,ry,rz);m.position.set(x,y,z);parent.add(m);return m;
+}
+function cap(parent,c,r,len,x,y,z,rotX){
+ const g=new T.CapsuleGeometry(r,len,6,10);
+ const m=new T.Mesh(g,tm(c));m.position.set(x,y,z);if(rotX)m.rotation.x=rotX;parent.add(m);return m;
+}
+function makeChar(look,outline){
  look=look||[0,1,0,0,0,0,0,0];
  const sk=SKC[(look[0]|0)%5]||SKC[0],hc=HCC[(look[2]|0)%5]||HCC[0],sh=SHC[(look[3]|0)%6]||SHC[0];
  const dr=(look[5]|0),hj=(look[6]|0),fc=(look[7]|0);
+ const pants=[0.20,0.25,0.42],dark=[0.13,0.11,0.13],gold=[0.88,0.72,0.24];
+ const hcl=hc.map(v=>Math.min(1,v*1.25+0.06));
  const g=new T.Group();
- const add=(w,h,d,c,x,y,z)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(c));m.position.set(x||0,y,z||0);g.add(m);return m};
- const pants=[0.2,0.25,0.42];
- add(0.62,0.78,0.34,sh,0,1.02+0.39,0);
- add(0.2,0.72,0.2,sh,-0.44,1.08+0.36,0);
- add(0.2,0.72,0.2,sh,0.44,1.08+0.36,0);
+ /* legs */
+ const legY=0.34;
+ [[-0.10,1],[0.10,1]].forEach(([x])=>{
+  cap(g,pants,0.075,0.26,x,legY,0);
+  sph(g,dark,0.085,0.055,0.11,x,0.045,0.03,10);
+ });
+ /* hips + torso */
  if(dr===1||dr===2){
-  add(0.72,0.42,0.44,sh,0,0.72+0.21,0);
-  add(0.92,0.5,0.56,sh,0,0.26+0.25,0);
-  if(dr===2)add(0.98,0.16,0.6,sh.map(v=>v*0.9),0,0.06+0.08,0);
+  const dm=dr===2?sh.map(v=>v*0.85):sh;
+  const skirt=new T.Mesh(new T.CylinderGeometry(0.19,0.33,0.62,14),tm(dm));
+  skirt.position.y=0.55;g.add(skirt);
  }else{
-  add(0.24,0.72,0.26,pants,-0.16,0.5+0.36,0);
-  add(0.24,0.72,0.26,pants,0.16,0.5+0.36,0);
-  add(0.26,0.16,0.36,[0.15,0.13,0.12],-0.16,0.06+0.08,0.05);
-  add(0.26,0.16,0.36,[0.15,0.13,0.12],0.16,0.06+0.08,0.05);
+  const hips=new T.Mesh(new T.CylinderGeometry(0.155,0.175,0.22,12),tm(pants));
+  hips.position.y=0.56;g.add(hips);
  }
- add(0.42,0.44,0.4,sk,0,1.82+0.22,0);
+ const torso=new T.Mesh(new T.CylinderGeometry(0.145,0.175,0.42,14),tm(sh));
+ torso.position.y=0.86;g.add(torso);
+ sph(g,sh,0.19,0.13,0.135,0,1.03,0,14);
+ /* arms */
+ [[-1],[1]].forEach(([sx])=>{
+  const a=cap(g,sh,0.052,0.30,sx*0.20,0.92,0);
+  a.rotation.z=sx*0.13;
+  sph(g,sk,0.055,0.06,0.055,sx*0.225,0.70,0,10);
+ });
+ /* neck */
+ cap(g,sk,0.05,0.06,0,1.13,0);
+ /* head */
+ const head=sph(g,sk,0.235,0.245,0.225,0,1.34,0,18);
+ const jaw=sph(g,sk,0.155,0.115,0.15,0,1.20,0.02,14);
+ /* face */
+ const eyeWhite=[0.99,0.99,1],iris=[0.32,0.20,0.13],pup=[0.07,0.06,0.08];
+ [-1,1].forEach(sx=>{
+  sph(g,eyeWhite,0.062,0.078,0.04,sx*0.093,1.335,0.185,12);
+  sph(g,iris,0.043,0.058,0.028,sx*0.093,1.325,0.205,12);
+  sph(g,pup,0.024,0.034,0.016,sx*0.093,1.318,0.216,10);
+  sph(g,[1,1,1],0.016,0.019,0.010,sx*0.078,1.362,0.222,8);
+  sph(g,[1,1,1],0.009,0.010,0.006,sx*0.108,1.318,0.220,8);
+  const lash=new T.Mesh(new T.BoxGeometry(0.095,0.014,0.02),new T.MeshBasicMaterial({color:new T.Color(0.12,0.09,0.10)}));
+  lash.position.set(sx*0.093,1.404,0.196);lash.rotation.z=sx*0.10;g.add(lash);
+  const brow=new T.Mesh(new T.BoxGeometry(0.075,0.014,0.018),new T.MeshBasicMaterial({color:new T.Color(hc[0]*0.75,hc[1]*0.75,hc[2]*0.75)}));
+  brow.position.set(sx*0.093,1.432,0.196);brow.rotation.z=-sx*0.14;g.add(brow);
+  if(fc===2){
+   const ring=new T.Mesh(new T.TorusGeometry(0.062,0.008,6,16),new T.MeshBasicMaterial({color:new T.Color(0.14,0.16,0.22)}));
+   ring.position.set(sx*0.093,1.335,0.222);g.add(ring);
+  }
+  if(fc===1)sph(g,[0.94,0.62,0.62],0.030,0.020,0.012,sx*0.150,1.283,0.168,8);
+ });
+ sph(g,[0.90,0.70,0.62],0.020,0.024,0.020,0,1.298,0.212,8);
+ if(fc===1)sph(g,[0.80,0.36,0.36],0.030,0.018,0.012,0,1.256,0.196,8);
+ else{const mo=new T.Mesh(new T.BoxGeometry(0.038,0.010,0.012),new T.MeshBasicMaterial({color:new T.Color(0.72,0.42,0.42)}));
+  mo.position.set(0,1.262,0.198);g.add(mo)}
+ /* hair / hijab */
  if(hj>0){
-  add(0.54,0.54,0.14,hc,0,1.86+0.27,-0.13);
-  add(0.54,0.14,0.52,hc,0,2.24+0.07,0);
-  add(0.1,0.52,0.5,hc,-0.26,1.92+0.26,0);
-  add(0.1,0.52,0.5,hc,0.26,1.92+0.26,0);
-  add(0.5,0.12,0.06,hc,0,1.98+0.06,0.19);
-  if(hj===2){add(0.56,0.5,0.44,hc,0,1.42+0.25,0);add(0.62,0.4,0.5,hc,0,1.05+0.2,0)}
-  else add(0.46,0.3,0.38,hc,0,1.6+0.15,0);
+  sph(g,hc,0.262,0.272,0.252,0,1.345,-0.005,18);
+  sph(g,hc,0.238,0.150,0.235,0,1.185,-0.02,16);
+  sph(g,hc,0.225,0.095,0.19,0,1.45,0.03,16);
+  const band=new T.Mesh(new T.TorusGeometry(0.205,0.045,8,20),tm(hc));
+  band.position.set(0,1.30,0.10);band.rotation.x=1.35;g.add(band);
+  const drape=new T.Mesh(new T.CylinderGeometry(0.20,0.30,0.34,16),tm(hc));
+  drape.position.y=1.02;g.add(drape);
+  if(hj===2){
+   const long=new T.Mesh(new T.CylinderGeometry(0.24,0.42,0.62,18),tm(hc));
+   long.position.y=0.62;g.add(long);
+  }
  }else{
-  add(0.46,0.14,0.44,hc,0,2.16+0.07,0.01);
-  add(0.3,0.08,0.04,[0.12,0.1,0.09],0,1.9+0.04,0.19);
+  sph(g,hc,0.252,0.215,0.245,0,1.395,-0.02,18);
+  sph(g,hc,0.235,0.235,0.215,0,1.315,-0.075,16);
+  const backL=(look[2]|0)>=2;
+  if(backL){const bh=new T.Mesh(new T.CylinderGeometry(0.20,0.15,0.42,14),tm(hc));bh.position.set(0,1.06,-0.10);g.add(bh)}
+  [-1,1].forEach(sx=>{
+   const side=cap(g,hc,0.055,0.20,sx*0.225,1.30,0.02);side.rotation.z=sx*0.10;
+   const lock=cap(g,hcl,0.040,0.16,sx*0.195,1.255,0.145);lock.rotation.z=sx*0.18;
+  });
+  for(let k=-1;k<=1;k++){
+   const b=cap(g,hcl,0.052,0.13,k*0.085,1.415,0.155);b.rotation.x=0.45;b.rotation.z=k*0.16;
+  }
  }
- if(fc===1)add(0.16,0.04,0.05,[0.42,0.2,0.16],0,1.86+0.02,0.19);
- if(fc===2){add(0.14,0.09,0.03,[0.1,0.1,0.12],-0.11,1.94+0.04,0.2);add(0.14,0.09,0.03,[0.1,0.1,0.12],0.11,1.94+0.04,0.2)}
- add(0.5,0.14,0.42,[0.85,0.7,0.2],0,1.72+0.07,0.02);
- const sh2=new T.Mesh(new T.CircleGeometry(0.5,16),new T.MeshBasicMaterial({color:0x1d3d1f,transparent:true,opacity:0.35}));
- sh2.rotation.x=-Math.PI/2;sh2.position.y=0.02;g.add(sh2);
+ /* neckerchief + badge */
+ const neck=new T.Mesh(new T.ConeGeometry(0.13,0.16,12),tm(gold));
+ neck.position.set(0,1.10,0.03);neck.rotation.x=Math.PI;g.add(neck);
+ const badge=new T.Mesh(new T.BoxGeometry(0.045,0.045,0.012),tm(gold));
+ badge.position.set(-0.10,0.93,0.135);g.add(badge);
+ if(outline){
+  const ol=new T.MeshBasicMaterial({color:new T.Color(0.10,0.09,0.12),side:T.BackSide});
+  const kids=[...g.children];
+  kids.forEach(k=>{if(k.isMesh&&k.geometry){const c=k.clone();c.material=ol;c.scale.multiplyScalar(1.055);g.add(c)}});
+ }
+ g.userData.head=head;
  return g;
 }
 const P={x:0,z:14,y:0,ang:0,spd:0,walk:0};
-let player=makeChar(cur&&cur.look?cur.look:null);scene.add(player);
+let player=makeChar(cur&&cur.look?cur.look:null,true);scene.add(player);
 const NPCS=[];
 const NPC_LOOKS=[[0,1,2,0,1,0,0,0],[1,1,0,1,1,0,1,0],[2,2,1,2,0,0,0,1],[3,0,3,3,1,0,1,1],[4,3,4,4,0,1,0,0],[1,0,2,5,0,0,1,0]];
 NPC_LOOKS.forEach((L,i)=>{
@@ -1188,10 +1260,10 @@ NPC_LOOKS.forEach((L,i)=>{
  const g=makeChar(L);scene.add(g);
  NPCS.push({g:g,x:Math.cos(a)*r,z:Math.sin(a)*r,tx:Math.cos(a+2)*r,tz:Math.sin(a+2)*r,ang:a,walk:0,spd:1.2+(i%3)*0.2});
 });
-function setPlayerLook(){if(player)scene.remove(player);player=makeChar(cur&&cur.look?cur.look:null);scene.add(player)}
+function setPlayerLook(){if(player)scene.remove(player);player=makeChar(cur&&cur.look?cur.look:null,true);scene.add(player)}
 
 /* ---------- input ---------- */
-let camYaw=0,camPitch=0.26,camDist=7.6;
+let camYaw=0,camPitch=0.22,camDist=4.6;
 const keys={};
 addEventListener("keydown",e=>{const k=e.key.toLowerCase();keys[k]=1;if(k==="enter")tryEnter();
  if(["arrowup","arrowdown","arrowleft","arrowright"].includes(k))e.preventDefault()});
@@ -1214,7 +1286,7 @@ cv3.addEventListener("pointermove",e=>{
 const endP=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;
  if(joy&&e.pointerId===joy.id)joy=null;if(drag&&e.pointerId===drag.id)drag=null};
 cv3.addEventListener("pointerup",endP);cv3.addEventListener("pointercancel",endP);
-cv3.addEventListener("wheel",e=>{e.preventDefault();camDist=clamp(camDist+e.deltaY*0.01,3.5,22)},{passive:false});
+cv3.addEventListener("wheel",e=>{e.preventDefault();camDist=clamp(camDist+e.deltaY*0.01,2.4,20)},{passive:false});
 
 /* ---------- HUD ---------- */
 const hud=document.createElement("div");hud.id="w4hud";
@@ -1314,10 +1386,10 @@ function step(t){
 
  const cy2=Math.cos(camPitch),sy2=Math.sin(camPitch);
  const dEff=camDist*(camera.aspect<0.75?1.2:1);
- camPos.set(P.x+Math.sin(camYaw)*dEff*cy2,P.y+1.9+dEff*sy2,P.z+Math.cos(camYaw)*dEff*cy2);
+ camPos.set(P.x+Math.sin(camYaw)*dEff*cy2,P.y+1.25+dEff*sy2,P.z+Math.cos(camYaw)*dEff*cy2);
  const minY=terrainH(camPos.x,camPos.z)+1.2;
  if(camPos.y<minY)camPos.y=minY;
- tgt.set(P.x,P.y+1.55,P.z);
+ tgt.set(P.x,P.y+1.05,P.z);
  camera.position.copy(camPos);camera.lookAt(tgt);
 
  const bob=Math.sin(P.walk*6)*0.045*Math.min(1,P.spd/3);
@@ -1360,4 +1432,4 @@ let sid=null;try{sid=localStorage.getItem(KEY+"-s")}catch(e){}
 const sa=sid&&byId(sid);if(sa&&sa.st==="ok"&&!isBan(sa)){requestAnimationFrame(()=>enter(sa,true))}else loginUI();
 </script>
 </body>
-   </html>
+                                                                                   </html>
