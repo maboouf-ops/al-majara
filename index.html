@@ -1041,7 +1041,7 @@ const camera=new T.PerspectiveCamera(62,1,0.1,900);
 const hemi=new T.HemisphereLight(0xcfe4f7,0x4c5a3c,0.95);scene.add(hemi);
 const sun=new T.DirectionalLight(0xfff2d8,1.15);sun.position.set(60,110,40);scene.add(sun);
 const fillL=new T.DirectionalLight(0x9fc4e8,0.35);fillL.position.set(-70,45,-40);scene.add(fillL);
-scene.add(new T.AmbientLight(0xdce9f7,0.28));
+const amb=new T.AmbientLight(0xdce9f7,0.28);scene.add(amb);window.__w4env={scene:scene,sun:sun,hemi:hemi,amb:amb,cv3:cv3};
 
 function mat(c,opt){return new T.MeshLambertMaterial(Object.assign({color:new T.Color(c[0],c[1],c[2])},opt||{}))}
 function rgb(c){return new T.Color(c[0],c[1],c[2])}
@@ -1981,6 +1981,62 @@ staleCheck();
   const dot=document.getElementById("navdot");
   if(dot){ const old=dot.onclick; dot.onclick=function(e){ if(old) old.call(this,e); decorate(); }; }
  });
+})();
+
+/* ===== إضاءة حسب الوقت الحقيقي (دورة نهار/ليل) ===== */
+(function(){
+ const T3 = window.THREE;
+ const clamp = (v,a,b)=>v<a?a:(v>b?b:v);
+ const lerp = (a,b,t)=>a+(b-a)*t;
+ const mix = (c1,c2,t)=>[lerp(c1[0],c2[0],t),lerp(c1[1],c2[1],t),lerp(c1[2],c2[2],t)];
+ const css = c=>"rgb("+c.map(v=>Math.round(clamp(v,0,1)*255)).join(",")+")";
+ const NIGHT={top:[0.03,0.05,0.13],mid:[0.07,0.10,0.21],bot:[0.13,0.17,0.30]};
+ const DAY  ={top:[0.42,0.69,0.90],mid:[0.61,0.80,0.93],bot:[0.92,0.97,1.00]};
+ const DUSK ={top:[0.33,0.24,0.46],mid:[0.86,0.55,0.45],bot:[1.00,0.79,0.56]};
+
+ function env(){ return window.__w4env || null; }
+
+ function apply(h){
+  const e = env(); if(!e) return;
+  const elev = Math.sin((h-6)/12*Math.PI);           /* 6 = sunrise, 18 = sunset */
+  const dayF = clamp(elev,0,1);
+  const nightF = clamp(-elev*2.2,0,1);
+  const duskF = Math.max(0, 1 - Math.abs(elev)*4.5) * (dayF>0.05?0.6:1);
+  const d = clamp(dayF*1.15,0,1);
+  let sky = {
+   top: mix(mix(NIGHT.top, DAY.top, d), DUSK.top, duskF*0.7),
+   mid: mix(mix(NIGHT.mid, DAY.mid, d), DUSK.mid, duskF*0.8),
+   bot: mix(mix(NIGHT.bot, DAY.bot, d), DUSK.bot, duskF*0.9)
+  };
+  if(e.cv3){
+   e.cv3.style.backgroundImage = "radial-gradient(circle at 78% 16%,rgba(255,248,232,"+(0.15+0.85*d).toFixed(2)+") 0%,rgba(255,238,198,"+(0.10+0.5*d).toFixed(2)+") 4%,transparent 18%),"
+    + "linear-gradient("+css(sky.top)+" 0%,"+css(sky.mid)+" 45%,"+css(sky.bot)+" 100%)";
+  }
+  if(e.sun){
+   const ang=(h-6)/12*Math.PI;
+   e.sun.position.set(Math.cos(ang)*90, Math.max(4, elev*110), Math.sin(ang)*60);
+   e.sun.intensity = 0.12 + 1.05*d;
+   const warm = clamp(1-dayF*1.6,0,1);
+   e.sun.color.setRGB(1, lerp(1,0.86,warm), lerp(1,0.68,warm));
+  }
+  if(e.hemi) e.hemi.intensity = 0.18 + 0.80*d;
+  if(e.amb) e.amb.intensity = 0.10 + 0.22*d;
+  if(e.scene && e.scene.fog){
+   e.scene.fog.color.setRGB(sky.mid[0]*0.95, sky.mid[1]*0.97, sky.mid[2]*1.0);
+  }
+  if(e.hemi && e.hemi.color){
+   e.hemi.color.setRGB(lerp(0.10,0.81,d), lerp(0.14,0.89,d), lerp(0.28,0.97,d));
+  }
+  window.__w4hour = h; window.__w4dayF = d;
+ }
+ function tick(){
+  const now=new Date();
+  apply(now.getHours()+now.getMinutes()/60);
+  setTimeout(tick, 60000);
+ }
+ window.__setHour=apply;
+ const iv=setInterval(function(){ if(env()){ clearInterval(iv); tick(); } }, 400);
+ setTimeout(function(){ if(env()) apply(new Date().getHours()+new Date().getMinutes()/60); }, 1500);
 })();
 
 let sid=null;try{sid=localStorage.getItem(KEY+"-s")}catch(e){}
