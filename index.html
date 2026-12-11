@@ -785,8 +785,100 @@ const _cshow=ACT.cshow;ACT.cshow=function(d,t,e){_cshow(d,t,e);const box=$("#md"
 function fitCity(){const z=Math.max(.45,Math.min(1.05,(W/(2*N*TW))*1.06));cam.z=z;cam.x=sx(N/2,N/2);cam.y=sy(N/2,N/2)-10}
 const _enter=enter;enter=function(a,rem){_enter(a,rem);try{fitCity()}catch(e){}};
 
+/* ================== المرحلة ٢ — لوحات منفصلة وصلاحيات ومحتوى ================== */
+const DEF_PERMS={adm:["home","mem","stg","usr","mgr","ban","tsk","rep","fin","sub","cor","mtg","dec","vis","med","plc","ntf","perm","cms"],sec:["home","cor","mtg","dec","tsk","vis","rep","sub","ntf"],fin:["home","fin","sub","rep","ntf"],med:["home","med","cms","sub","ntf"],lead:["home","mem","tsk","rep","med","ntf"],mem:["home","tsk","med","sub","ntf"],par:["home","tsk","med","sub","ntf"]};
+if(!S.perms)S.perms=JSON.parse(JSON.stringify(DEF_PERMS));
+if(!S.opt)S.opt={reg:true,guest:true};
+if(!S.txt)S.txt={};
+save();
+const TXT_DEF={title:"مجموعة المجرة الكشفية والإرشادية",sub:"Al Majara Scout Group",
+addr:"مركز التنمية الشبابية (نادي الطور) – طور سيناء – جنوب سيناء",
+ph1:"01551014997",ph2:"01099951392",ph3:"01095898593",
+fb:"https://www.facebook.com/share/19et5Cf9Xe/",ig:"https://www.instagram.com/almajrah.scout",
+tt:"https://www.tiktok.com/@almajara.scuot",wa:"https://whatsapp.com/channel/0029VamABW5B4hdS8VdXiu2a",
+welcome:"أهلاً بيك في مجموعة المجرة الكشفية والإرشادية"};
+const tx=k=>(S.txt&&S.txt[k])||TXT_DEF[k];
+const brandHTML=()=>`<div class="ctr"><img class="lg" src="${LG}" alt="شعار المجموعة" style="width:84px;height:84px"><h1>${esc(tx("title"))}</h1><small dir="ltr">${esc(tx("sub"))}</small></div>`;
+if(!T_ALL.find(x=>x[0]==="perm"))T_ALL.push(["perm","🔐 "+TT("الصلاحيات","Permissions")]);
+if(!T_ALL.find(x=>x[0]==="cms"))T_ALL.push(["cms","✏️ "+TT("نصوص الموقع","Site texts")]);
+function tabsNow(){const keys=(S.perms&&S.perms[cur.t])||DEF_PERMS[cur.t]||["home"];
+return T_ALL.filter(x=>keys.includes(x[0])).map(x=>x[0]==="mem"&&cur.t==="lead"?["mem","👥 "+TT("أعضاء مرحلتي","My stage members")]:x[0]==="med"&&cur.t!=="adm"&&cur.t!=="med"?["med","🎪 "+TT("الفعاليات والتدريبات","Events and training")]:x[0]==="sub"&&(cur.t==="mem"||cur.t==="par")?["sub","🎟️ "+TT("اشتراكاتي","My subscriptions")]:x)}
+rd=function(){const e=$("#ds"),sc=e.scrollTop,Tl=tabsNow();if(!Tl.find(x=>x[0]===dt))dt="home";
+const picH=cur.pic?`<img class="hdrpic" src="${cur.pic}" alt="">`:"";
+const TYNEN={adm:"Administration",sec:"Secretariat",fin:"Finance",med:"Media",lead:"Leader",mem:"Member",par:"Parent"};
+const dname=LANG==="ar"?(TYN[cur.t]||""):(TYNEN[cur.t]||"");
+e.innerHTML=`<div class="box wide"><div class="dh"><h1>${picH}<img class="lg lgo" alt="" src="${LG}"> ${TT("لوحة","Dashboard")} ${esc(dname)} — ${esc(cur.n)}</h1>
+<div class="row"><button data-a="sbt">☰ ${TT("القائمة","Menu")}</button><button data-a="lang">🌐 ${LANG==="ar"?"English":"العربية"}</button><button data-a="out">🚪 ${TT("خروج","Sign out")}</button><button data-a="dsx">⬅ ${TT("رجوع للمدينة","Back to the city")}</button></div></div>
+<div class="tabs ${sbHide?"hide":""}">${Tl.map(x=>`<button data-a="tab" data-t="${x[0]}" class="${dt===x[0]?"on2":""}">${x[1]}</button>`).join("")}</div>
+<div id="dc">${V[dt]?V[dt]():'<p class="hint">—</p>'}</div>${footerHTML()}</div>`;
+e.scrollTop=sc;datalistFill()};
+V.home=function(){const ok=okU(),mem=ok.filter(a=>a.t==="mem"),ld=ok.filter(a=>a.t==="lead"),par=ok.filter(a=>a.t==="par"),pend=S.users.filter(a=>a.st==="pend");
+const inc=sum(S.rc,"am"),out=sum(S.ex,"am"),sbs=sum(S.sub,"am")+sum(S.act,"am"),debt=S.db.reduce((s,d)=>s+(d.am-d.pd),0);
+if(cur.t==="adm"){const rpm=S.rp.filter(r=>ym(r.dt)===ym()).length;const k=(l,t)=>cn(l,ok.filter(a=>a.t===t).length,"cl",`data-k="${t}"`);
+return `<div class="ct">${cn(TT("الأعضاء","Members"),mem.length,"cl",'data-k="mem"')}${cn(TT("القادة","Leaders"),ld.length,"cl",'data-k="lead"')}${cn(TT("أولياء الأمور","Parents"),par.length,"cl",'data-k="par"')}${k(TT("الإدارة","Admins"),"adm")}${k(TT("السكرتارية","Secretariat"),"sec")}${k(TT("المالية","Finance"),"fin")}${k(TT("الميديا","Media"),"med")}${cn(TT("طلبات التسجيل","Pending requests"),pend.length,"tabg",'data-t="mem"')}${cn(TT("تقارير الشهر","Reports this month"),rpm,"rpm")}${cn(TT("رصيد الخزنة","Treasury balance"),money(inc+sbs-out),"tabg",'data-t="fin"')}${cn(TT("الوارد","Income"),money(inc),"tabg",'data-t="fin"')}${cn(TT("الصادر","Expense"),money(out),"tabg",'data-t="fin"')}${cn(TT("اشتراكات","Subscriptions"),money(sbs),"tabg",'data-t="sub"')}${cn(TT("ديون متبقية","Outstanding debts"),money(debt),"tabg",'data-t="fin" data-f="db"')}</div>
+<h3>${TT("المراحل (أعضاء + قادة)","Stages (members + leaders)")}</h3><div class="ct">${ST.map(g=>cn(esc(g),ok.filter(a=>a.g===g).length,"stgo",`data-g="${esc(g)}"`)).join("")}</div>
+<div class="card"><h3>${TT("اختصارات","Quick actions")}</h3><div class="row"><button class="pri" data-a="addp" data-t="mem">➕ ${TT("إضافة عضو","Add member")}</button><button data-a="addp" data-t="adm">🛡️ ${TT("إضافة مدير","Add manager")}</button><button data-a="tab" data-t="rep">📑 ${TT("إنشاء تقرير","New report")}</button><button data-a="tabg" data-t="fin" data-f="rc">💰 ${TT("إضافة وارد","Add income")}</button><button data-a="tabg" data-t="fin" data-f="ex">💸 ${TT("إضافة صادر","Add expense")}</button><button data-a="tab" data-t="perm">🔐 ${TT("الصلاحيات","Permissions")}</button></div></div>`}
+if(cur.t==="sec"){const rpm=S.rp.filter(r=>ym(r.dt)===ym()).length;
+return `<div class="ct">${cn(TT("التقارير","Reports"),S.rp.length,"tabg",'data-t="rep"')}${cn(TT("تقارير الشهر","This month"),rpm,"rpm")}${cn(TT("المراسلات","Correspondence"),S.cor.length,"tabg",'data-t="cor"')}${cn(TT("الاجتماعات","Meetings"),S.mt.length,"tabg",'data-t="mtg"')}${cn(TT("القرارات","Decisions"),S.dc.length,"tabg",'data-t="dec"')}${cn(TT("المهام","Tasks"),S.tk.length,"tabg",'data-t="tsk"')}${cn(TT("الزوار","Visitors"),S.vs.length,"tabg",'data-t="vis"')}</div>
+<div class="card"><h3>${TT("اختصارات السكرتارية","Secretariat shortcuts")}</h3><div class="row"><button class="pri" data-a="tab" data-t="rep">📑 ${TT("إنشاء تقرير","New report")}</button><button data-a="tab" data-t="cor">📨 ${TT("مراسلة","Correspondence")}</button><button data-a="tab" data-t="mtg">🗓️ ${TT("اجتماع","Meeting")}</button><button data-a="tab" data-t="dec">⚖️ ${TT("قرار","Decision")}</button><button data-a="tab" data-t="tsk">📋 ${TT("مهمة","Task")}</button></div></div>`}
+if(cur.t==="fin")return `<div class="ct">${cn(TT("رصيد الخزنة","Treasury balance"),money(inc+sbs-out),"tabg",'data-t="fin"')}${cn(TT("الوارد","Income"),money(inc),"tabg",'data-t="fin" data-f="rc"')}${cn(TT("الصادر","Expense"),money(out),"tabg",'data-t="fin" data-f="ex"')}${cn(TT("ديون متبقية","Outstanding debts"),money(debt),"tabg",'data-t="fin" data-f="db"')}${cn(TT("اشتراكات","Subscriptions"),money(sbs),"tabg",'data-t="sub"')}</div>
+<div class="card"><h3>${TT("اختصارات المالية","Finance shortcuts")}</h3><div class="row"><button class="pri" data-a="tabg" data-t="fin" data-f="rc">💰 ${TT("إضافة وارد","Add income")}</button><button data-a="tabg" data-t="fin" data-f="ex">💸 ${TT("إضافة صادر","Add expense")}</button><button data-a="tabg" data-t="fin" data-f="db">🧾 ${TT("إضافة دين","Add debt")}</button><button data-a="tab" data-t="sub">🎟️ ${TT("الاشتراكات","Subscriptions")}</button></div></div>`;
+if(cur.t==="med"){const pe=[...S.ev,...S.tr].filter(x=>!x.ap).length;
+return `<div class="ct">${cn(TT("بانتظار الاعتماد","Awaiting approval"),pe,"tabg",'data-t="med"')}${cn(TT("الفعاليات","Events"),S.ev.length,"tabg",'data-t="med"')}${cn(TT("التدريبات","Trainings"),S.tr.length,"tabg",'data-t="med"')}${cn(TT("نصوص الموقع","Site texts"),"✏️","tab",'data-t="cms"')}</div>
+<div class="card"><h3>${TT("اختصارات الميديا","Media shortcuts")}</h3><div class="row"><button class="pri" data-a="tab" data-t="med">🎪 ${TT("إضافة فعالية","Add event")}</button><button data-a="tab" data-t="cms">✏️ ${TT("تعديل نصوص الموقع","Edit site texts")}</button></div></div>`}
+if(cur.t==="mem"||cur.t==="par"){const p=cur.t==="mem"?cur:byId(cur.kid);return p?`<div class="card"><div class="who"><canvas id="hv" width="90" height="110"></canvas><div><h2>${esc(p.full)}</h2>${esc(p.g)}</div></div>${pdl(p,"all")}${pic(p)}</div>`+(cur.t==="mem"?`<button data-a="mylook">🧑‍🎨 ${TT("تعديل شخصيتي","Edit my character")}</button>`:"") :'<p class="warn">لا يوجد ابن مرتبط بحسابك.</p>'}
+const mine=cur.t==="lead"?ok.filter(a=>a.g===cur.g):[];
+return`<div class="ct">${cur.t==="lead"?cn(TT("أعضاء مرحلتي","My stage members"),mine.filter(a=>a.t==="mem").length,"tabg",'data-t="mem"'):""}${cn(TT("المهام","Tasks"),S.tk.length,"tabg",'data-t="tsk"')}${cn(TT("التقارير","Reports"),S.rp.length,"tabg",'data-t="rep"')}${cn(TT("الفعاليات","Events"),S.ev.length,"tabg",'data-t="med"')}</div>`};
+V.med=function(){const pe=[...S.ev,...S.tr].filter(x=>!x.ap);
+if(cur.t==="adm"||cur.t==="med"){
+let h=pe.length?`<h3>⏳ ${TT("بانتظار الاعتماد","Awaiting approval")} (${pe.length})</h3><div class="tw"><table><tr><th>${TT("النوع","Type")}</th><th>${TT("العنوان","Title")}</th><th>${TT("بواسطة","By")}</th><th></th></tr>${pe.map(x=>`<tr><td>${S.ev.includes(x)?TT("فعالية","Event"):TT("تدريب","Training")}</td><td>${esc(x.ti)}</td><td>${esc(x.by||"")}</td><td><button class="sm pri" data-a="capp" data-c="${S.ev.includes(x)?"ev":"tr"}" data-i="${x.i}">✔ ${TT("اعتماد","Approve")}</button><button class="sm dng" data-a="cdel" data-c="${S.ev.includes(x)?"ev":"tr"}" data-i="${x.i}">🗑</button></td></tr>`).join("")}</table></div>`:"";
+return h+crud("ev")+crud("tr")}
+const l=S.ev.filter(x=>x.ap),t=S.tr.filter(x=>x.ap&&(x.gr==="الكل"||x.gr===cur.g||cur.t==="par"));
+return`<h2>🎪 ${TT("الفعاليات والأنشطة","Events and activities")}</h2>${l.length?ctableRO("ev",l):'<p class="hint">'+TT("لا توجد.","None.")+'</p>'}<h2>🎓 ${TT("التدريبات","Training")}</h2>${t.length?ctableRO("tr",t):'<p class="hint">'+TT("لا توجد.","None.")+'</p>'}`};
+V.perm=function(){const ROLES=[["adm","الإدارة"],["sec","السكرتارية"],["fin","المالية"],["med","الميديا"],["lead","القائد"],["mem","العضو"],["par","ولي الأمر"]];
+let h=`<h2>🔐 ${TT("الصلاحيات","Permissions")}</h2><p class="note">${TT("اختار لكل نوع حساب الصفحات اللي يشوفها. أي تغيير بيتطبق على أصحاب النوع ده أول ما يدخلوا. المالك (الإدارة) بيفضل معاه كل الصفحات.","Pick the sections each account type can open. The owner keeps everything.")}</p>`;
+ROLES.forEach(r=>{const cs=S.perms[r[0]]||[];
+h+=`<div class="card"><h3>${r[1]}</h3><div class="fg">${T_ALL.map(s=>`<label class="chk"><input type="checkbox" data-perm="${r[0]}" value="${s[0]}" ${cs.includes(s[0])?"checked":""} ${r[0]==="adm"?"disabled":""}> ${s[1]}</label>`).join("")}</div></div>`});
+h+=`<button class="pri" data-a="permsave">${TT("حفظ الصلاحيات","Save permissions")}</button>`;
+h+=`<h3 style="margin-top:18px">${TT("نقل شخص بين اللوحات","Move a person between dashboards")}</h3><p class="hint">${TT("غيّر نوع الحساب من هنا وبيته في المدينة بيتنقل معاه.","Change the account type here; their house in the city moves with them.")}</p><div class="tw"><table><tr><th>${TT("الاسم","Name")}</th><th>${TT("اللوحة","Dashboard")}</th></tr>${okU().filter(a=>a.id!==1).map(a=>`<tr><td>${esc(a.n)}</td><td><select data-move="${a.id}">${ROLES.map(r=>`<option value="${r[0]}" ${a.t===r[0]?"selected":""}>${r[1]}</option>`).join("")}</select></td></tr>`).join("")}</table></div><button class="pri" data-a="movesave">${TT("حفظ النقل","Save moves")}</button>`;
+return h};
+ACT.permsave=function(){document.querySelectorAll("input[data-perm]").forEach(i=>{const r=i.dataset.perm;if(r==="adm")return;S.perms[r]=S.perms[r]||[];const k=i.value;const has=S.perms[r].includes(k);if(i.checked&&!has)S.perms[r].push(k);if(!i.checked&&has)S.perms[r]=S.perms[r].filter(x=>x!==k)});save();rd();toast(TT("تم حفظ الصلاحيات ✅","Permissions saved ✅"))};
+ACT.movesave=function(){document.querySelectorAll("select[data-move]").forEach(s=>{const a=byId(+s.dataset.move);if(!a||a.id===1||a.t===s.value)return;a.t=s.value;
+a.g=({adm:"قيادة عامة",sec:"السكرتارية",fin:"المالية",med:"الميديا"})[a.t]||a.g;
+if(!a.g)a.g=ST[0];delete a.px;spawn(a)});save();rd();toast(TT("تم نقل الحسابات ✅","Accounts moved ✅"))};
+V.cms=function(){const F=[["title","عنوان الموقع"],["sub","الاسم الإنجليزي"],["welcome","جملة الترحيب"],["addr","العنوان"],["ph1","تليفون الإدارة"],["ph2","تليفون المشرف العام"],["ph3","تليفون القائد العام"],["fb","لينك فيسبوك"],["ig","لينك إنستجرام"],["tt","لينك تيك توك"],["wa","لينك قناة واتساب"]];
+return `<h2>✏️ ${TT("نصوص الموقع","Site texts")}</h2><p class="note">${TT("عدّل أي نص أو رقم من هنا من غير كود. اللي تسيبه فاضي بيرجع للقيمة الأصلية.","Edit any text or number here without code. Empty fields fall back to the default.")}</p>
+<div class="fg">${F.map(f=>`<label>${f[1]}<input id="cms_${f[0]}" value="${esc(S.txt[f[0]]||TXT_DEF[f[0]]||"")}"></label>`).join("")}</div>
+<div class="row"><button class="pri" data-a="cmssave">${TT("حفظ","Save")}</button><button data-a="cmsreset">${TT("رجوع للأصل","Reset to defaults")}</button></div>`};
+ACT.cmssave=function(){["title","sub","welcome","addr","ph1","ph2","ph3","fb","ig","tt","wa"].forEach(k=>{const v=($("#cms_"+k)||{}).value;if(v===undefined)return;if(v.trim())S.txt[k]=v.trim();else delete S.txt[k]});save();toast(TT("تم الحفظ ✅","Saved ✅"));rd()};
+ACT.cmsreset=function(){S.txt={};save();rd();toast(TT("رجعت للأصل","Defaults restored"))};
+guestUI=function(){const n=okU().filter(a=>a.t==="mem").length,evs=S.ev.filter(x=>x.ap);
+md(`${brandHTML()}<h3>${TT("أهلاً بيك","Welcome")}</h3><p>${esc(tx("welcome"))}</p>
+<div class="ct"><div><b>${n}</b>${TT("عضو في المجموعة","members")}</div></div>
+<h3>🎪 ${TT("الفعاليات والأنشطة","Events and activities")}</h3>${evs.length?`<ul>${evs.map(x=>`<li>${esc(x.ti)}<small>${esc(x.dt)} · ${esc(x.pl)}</small></li>`).join("")}</ul>`:'<p class="hint">'+TT("لا توجد فعاليات.","No events yet.")+'</p>'}
+<h3>📞 ${TT("تواصل معنا","Contact us")}</h3>${footerHTML()}
+<p class="hint">${TT("التدريبات وباقي الصفحات للأعضاء المسجلين فقط.","Training and the rest of the pages are for signed-in members only.")}</p>`)};
+loginUI=function(msg){const e=$("#au");e.hidden=false;e.innerHTML=`<div class="box">
+<div class="row" style="justify-content:space-between"><button class="sm" data-a="lang">🌐 ${LANG==="ar"?"English":"العربية"}</button>${S.opt.guest!==false?`<button class="sm" data-a="guest">👀 ${TT("تصفح كزائر","Browse as a guest")}</button>`:""}</div>
+${brandHTML()}
+<div class="card"><h2>${TT("تسجيل الدخول","Sign in")}</h2>${msg?`<p class="warn">${esc(msg)}</p>`:""}
+<label>${TT("اسم المستخدم أو البريد","Username or email")}<input id="lu" autocomplete="username"></label>
+<label>${TT("كلمة المرور","Password")}<input id="lp" type="password" autocomplete="current-password"></label>
+<label class="chk"><input type="checkbox" id="lr" checked> ${TT("تذكرني","Remember me")}</label>
+<label class="chk"><input type="checkbox" onchange="$('#lp').type=this.checked?'text':'password'"> ${TT("إظهار كلمة المرور","Show password")}</label>
+<div class="row"><button class="pri" data-a="login">${TT("دخول","Sign in")}</button><button data-a="google">🔵 ${TT("تسجيل بحساب Google","Sign in with Google")}</button></div>
+<div class="row" style="margin-top:8px">${S.opt.reg!==false?`<button data-a="regv">➕ ${TT("إنشاء حساب جديد","Create a new account")}</button>`:""}<button data-a="forgot">${TT("نسيت كلمة المرور؟","Forgot your password?")}</button></div>
+<p class="hint">${TT("الحساب الجديد بيتفعّل بعد مراجعة الإدارة.","New accounts are activated after admin review.")}</p></div>
+<div class="card"><h3>🧪 ${TT("حسابات تجريبية (كلمة المرور 1234)","Demo accounts (password 1234)")}</h3><div class="row">${DEMO.map(d=>`<button data-a="demo" data-u="${d[0]}">${d[1]}</button>`).join("")}</div>
+<div class="row" style="margin-top:6px"><button class="sm dng" data-a="reset">${TT("إعادة ضبط بيانات التجربة","Reset demo data")}</button></div></div>${footerHTML()}</div>`};
+footerHTML=function(){const SOCEN={"فيسبوك":"Facebook","إنستجرام":"Instagram","تيك توك":"TikTok","قناة واتساب":"WhatsApp Channel"};
+const soc=[["📘","فيسبوك",tx("fb")],["📸","إنستجرام",tx("ig")],["🎵","تيك توك",tx("tt")],["💬","قناة واتساب",tx("wa")]].map(x=>`<a class="btn sm" href="${x[2]}" target="_blank" rel="noopener">${x[0]} ${LANG==="ar"?x[1]:(SOCEN[x[1]]||x[1])}</a>`).join("");
+return `<div class="foot"><div class="soc">${soc}</div>
+<div class="soc"><a class="btn sm" href="tel:${tx("ph1")}">📞 ${TT("الإدارة","Admin")} · <span dir="ltr">${esc(tx("ph1"))}</span></a><a class="btn sm" href="tel:${tx("ph2")}">📞 ${TT("قائدة ريم (المشرف العام)","Reem (Supervisor)")} · <span dir="ltr">${esc(tx("ph2"))}</span></a><a class="btn sm" href="tel:${tx("ph3")}">📞 ${TT("قائد محمد أبو عوف (القائد العام)","Mohamed (Leader)")} · <span dir="ltr">${esc(tx("ph3"))}</span></a></div>
+<div class="ctr"><small><b>${esc(tx("title"))}</b> · ${esc(tx("sub"))}<br>${esc(tx("addr"))}</small></div></div>`};
+
 let sid=null;try{sid=localStorage.getItem(KEY+"-s")}catch(e){}
 const sa=sid&&byId(sid);if(sa&&sa.st==="ok"&&!isBan(sa)){requestAnimationFrame(()=>enter(sa,true))}else loginUI();
 </script>
 </body>
-</html>
+                                                                                   </html>
