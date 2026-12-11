@@ -1192,14 +1192,7 @@ function buildOne(b,idx){
  b.door=[b.x+Math.sin(b.ry||0)*(d/2),b.z+Math.cos(b.ry||0)*(d/2)];
 }
 BLDS.forEach((b,i)=>buildOne(b,i));
-Object.keys(BATCH).forEach(k=>{
- const b=BATCH[k],m=new T.MeshLambertMaterial({color:b.color});
- const im=new T.InstancedMesh(b.geo,m,b.m.length);
- for(let i=0;i<b.m.length;i++)im.setMatrixAt(i,b.m[i]);
- im.instanceMatrix.needsUpdate=true;im.frustumCulled=false;world.add(im);
- if(k.indexOf("glass")===0)GLOWM.push(m);
-});
-window.__w4glow=GLOWM;
+
 
 /* ---------- الساحة الدائرية + النافورة + النخيل + البركة (نفس تخطيط ملف المرجع) ---------- */
 (function(){
@@ -1264,6 +1257,14 @@ function insideBld(x,z,ex){
   if(Math.abs(lx)<b.w/2+ex&&Math.abs(lz)<b.d/2+ex)return true;
  }
  return false}
+Object.keys(BATCH).forEach(k=>{
+ const b=BATCH[k],m=new T.MeshLambertMaterial({color:b.color});
+ const im=new T.InstancedMesh(b.geo,m,b.m.length);
+ for(let i=0;i<b.m.length;i++)im.setMatrixAt(i,b.m[i]);
+ im.instanceMatrix.needsUpdate=true;im.frustumCulled=false;world.add(im);
+ if(k.indexOf("glass")===0)GLOWM.push(m);
+});
+window.__w4glow=GLOWM;
 /* ---------- trees (instanced) ---------- */
 const TREES=[];
 for(let i=0;i<520;i++){
