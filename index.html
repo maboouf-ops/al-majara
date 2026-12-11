@@ -880,9 +880,9 @@ return `<div class="foot"><div class="soc">${soc}</div>
 /* ================== تخصيص الشخصية: حجاب ولبس محتشم + تفاصيل ================== */
 (function(){
 if(window.__lk)return;window.__lk=1;
-const DRESS=["قميص وبنطلون","فستان طويل","عباية","زي كشفي"];
-const HIJ=["بدون","حجاب","خمار"];
-const FACE=["عادي","ابتسامة","نظارة"];
+const DRESS=[["قميص وبنطلون","Shirt & trousers"],["فستان طويل","Long dress"],["عباية","Abaya"],["زي كشفي","Scout uniform"]];
+const HIJ=[["بدون","None"],["حجاب","Hijab"],["خمار","Khimar"]];
+const FACE=[["عادي","Normal"],["ابتسامة","Smile"],["نظارة","Glasses"]];
 
 function lkOf(L){
  const a=(L||[]).slice();
@@ -937,17 +937,17 @@ dsg=function(p){
  while(arr.length<8)arr.push(0);
  const cur=i=>arr[i]|0;
  const sw=(i,list)=>list.map((c,v)=>'<button style="background:'+c+'" class="'+(cur(i)===v?"on2":"")+'" data-a="lk" data-p="'+p+'" data-i="'+i+'" data-v="'+v+'" aria-label="'+(v+1)+'"></button>').join("");
- const tb=(i,names)=>names.map((n,v)=>'<button class="t '+(cur(i)===v?"on2":"")+'" data-a="lk" data-p="'+p+'" data-i="'+i+'" data-v="'+v+'">'+n+'</button>').join("");
+ const tb=(i,names)=>names.map((n,v)=>{const tx=Array.isArray(n)?TT(n[0],n[1]):n;return '<button class="t '+(cur(i)===v?"on2":"")+'" data-a="lk" data-p="'+p+'" data-i="'+i+'" data-v="'+v+'">'+tx+'</button>'}).join("");
  return '<div class="who"><canvas class="dgc" id="'+p+'_cv" width="120" height="150"></canvas><div>'
- +'<b>🎭 صمّم شخصيتك / Design your character</b>'
- +'<small>بشرة</small><div class="sw">'+sw(0,SK)+'</div>'
- +'<small>شعر</small><div class="sw">'+tb(1,HN)+'</div>'
- +'<small>لون الشعر / الحجاب</small><div class="sw">'+sw(2,HC)+'</div>'
- +'<small>لون اللبس</small><div class="sw">'+sw(3,SH)+'</div>'
- +'<small>اللبس</small><div class="sw">'+tb(5,DRESS)+'</div>'
- +'<small>الحجاب</small><div class="sw">'+tb(6,HIJ)+'</div>'
- +'<small>الوش</small><div class="sw">'+tb(7,FACE)+'</div>'
- +'<small>الشارة الحمراء</small><div class="sw">'+tb(4,["بدون","بشارة"])+'</div>'
+ +'<b>🎭 '+TT("صمّم شخصيتك","Design your character")+'</b>'
+ +'<small>'+TT("بشرة","Skin")+'</small><div class="sw">'+sw(0,SK)+'</div>'
+ +'<small>'+TT("شعر","Hair")+'</small><div class="sw">'+tb(1,HN)+'</div>'
+ +'<small>'+TT("لون الشعر / الحجاب","Hair / hijab colour")+'</small><div class="sw">'+sw(2,HC)+'</div>'
+ +'<small>'+TT("لون اللبس","Outfit colour")+'</small><div class="sw">'+sw(3,SH)+'</div>'
+ +'<small>'+TT("اللبس","Outfit")+'</small><div class="sw">'+tb(5,DRESS)+'</div>'
+ +'<small>'+TT("الحجاب","Hijab")+'</small><div class="sw">'+tb(6,HIJ)+'</div>'
+ +'<small>'+TT("الوش","Face")+'</small><div class="sw">'+tb(7,FACE)+'</div>'
+ +'<small>'+TT("الشارة الحمراء","Red badge")+'</small><div class="sw">'+tb(4,[["بدون","None"],["بشارة","Badge"]])+'</div>'
  +'</div></div>';
 };
 })();
