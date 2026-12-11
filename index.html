@@ -1581,6 +1581,14 @@ staleCheck();
   if(txt) txt.textContent = "جاري تحميل الشخصية… " + pc + "%";
   if(fill) fill.style.width = pc + "%";
  };
+ function failLine(msg){
+  if(document.getElementById("avfail")) return;
+  const d=document.createElement("div"); d.id="avfail";
+  d.style.cssText="position:fixed;inset-inline:16px;bottom:96px;z-index:9998;background:#7a1f1fdd;color:#ffe6e6;border:1px solid #ff9d9d55;border-radius:12px;padding:8px 12px;font:600 12px/1.5 system-ui;text-align:center";
+  d.textContent="تعذر تحميل شخصيتك ("+(msg||"خطأ")+") — العالم شغال عادي، اضغط شخصيتي للمحاولة تاني.";
+  document.body.appendChild(d);
+  setTimeout(function(){ if(d.parentNode) d.remove(); }, 12000);
+ }
  function hideBar(){ if(bar){ bar.remove(); bar = null; txt = null; fill = null; } }
 
  function collect(){
@@ -1598,7 +1606,11 @@ staleCheck();
  }
  function loop(ts){
   requestAnimationFrame(loop);
+  try{ loopBody(ts); }catch(e){ window.__avatarErr=String(e).slice(0,160); }
+ }
+ function loopBody(ts){
   const t = (ts||0)/1000, dt = last ? Math.min(0.05, t-last) : 0.016; last = t;
+  if(!window.__avatarReady && window.__avatarErr && !window.__failShown){ window.__failShown=1; failLine("تعذر التنزيل"); }
   if(window.__avatarReady && !bones){
    collect(); applyCfg(window.__avatarCfg||null); hideBar(); topbar();
    const c=window.__avatarCfg||{};
@@ -1937,17 +1949,26 @@ staleCheck();
    w.remove();
   };
  }
+ let _busy=false,_last=0;
  function decorate(){
+  if(_busy) return;
+  if(Date.now()-_last<400) return;
+  _last=Date.now(); _busy=true;
+  try{ decorate0(); }catch(e){}
+  setTimeout(function(){_busy=false;},50);
+ }
+ function decorate0(){
   const hd=document.getElementById("hd");
   if(!hd) return;
   const old=document.getElementById("hdprof");
   const fresh=profBlock();
-  if(old) hd.replaceChild(fresh, old); else hd.insertBefore(fresh, hd.firstChild);
+  if(old){ if(old.innerHTML!==fresh.innerHTML) hd.replaceChild(fresh, old); }
+  else hd.insertBefore(fresh, hd.firstChild);
   if(!document.getElementById("hddata")){ const b=myDataBtn(); hd.appendChild(b); }
   const clock=document.getElementById("hudclock");
   if(clock && clock.parentNode!==hd){ hd.appendChild(clock); clock.style.position="static"; clock.style.maxWidth="100%"; clock.style.marginTop="8px"; }
  }
- const mo=new MutationObserver(decorate);
+ const mo=new MutationObserver(function(){ if(!_busy) decorate(); });
  document.addEventListener("DOMContentLoaded", function(){
   const hd=document.getElementById("hd");
   if(hd){ mo.observe(hd,{childList:true}); decorate(); }
