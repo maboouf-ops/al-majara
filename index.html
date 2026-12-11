@@ -1199,6 +1199,14 @@ BLDS.forEach((b,i)=>buildOne(b,i));
  const py=PLAZA_Y;
  const fl=new T.Mesh(new T.CircleGeometry(19,56),mat([0.80,0.77,0.68]));
  fl.rotation.x=-Math.PI/2;fl.position.y=py+0.03;world.add(fl);
+ for(let i=0;i<16;i++){
+  const wg2=new T.RingGeometry(0.06,19,6,1,i/16*Math.PI*2,Math.PI/16);
+  const wm2=new T.Mesh(wg2,mat([0.70,0.67,0.58]));
+  wm2.rotation.x=-Math.PI/2;wm2.position.y=py+0.036;world.add(wm2);
+ }
+ [[6.5,0.2],[12.5,0.16],[18.4,0.14]].forEach(q=>{
+  const rg3=new T.Mesh(new T.RingGeometry(q[0],q[0]+q[1],64),mat([0.62,0.59,0.50]));
+  rg3.rotation.x=-Math.PI/2;rg3.position.y=py+0.045;world.add(rg3)});
  const ring=new T.Mesh(new T.RingGeometry(19,20.4,64),mat([0.66,0.61,0.50]));
  ring.rotation.x=-Math.PI/2;ring.position.y=py+0.045;world.add(ring);
  [[6.5,0.14],[12.5,0.1],[17.5,0.08]].forEach(q=>{
@@ -1212,13 +1220,17 @@ BLDS.forEach((b,i)=>buildOne(b,i));
  const p2=new T.Mesh(new T.PlaneGeometry(64,7),pathM);p2.rotation.x=-Math.PI/2;p2.position.set(0,py+0.035,-6);world.add(p2);
  const p3=new T.Mesh(new T.PlaneGeometry(7,48),pathM);p3.rotation.x=-Math.PI/2;p3.position.set(0,py+0.035,44);world.add(p3);
  /* النافورة */
- CY(0xbfb59b,0,py+0.5,0,3.7,1.0);
- const rim2=new T.Mesh(new T.RingGeometry(3.15,3.8,48),mat([0xd6cdb4]));
- rim2.rotation.x=-Math.PI/2;rim2.position.y=py+1.02;world.add(rim2);
- const wat=new T.Mesh(new T.CircleGeometry(3.1,40),new T.MeshLambertMaterial({color:0x4aa3c9,transparent:true,opacity:0.88}));
- wat.rotation.x=-Math.PI/2;wat.position.y=py+0.9;world.add(wat);
- CY(0xd6cdb4,0,py+1.6,0,0.42,1.4);
- CY(0xbfb59b,0,py+2.3,0,1.1,0.24);
+ const bowl=new T.Mesh(new T.CylinderGeometry(3.7,3.8,1.0,32,1,true),mat([0xbfb59b]));
+ bowl.position.y=py+0.5;world.add(bowl);
+ const bot=new T.Mesh(new T.CircleGeometry(3.7,32),mat([0x9e9584]));
+ bot.rotation.x=-Math.PI/2;bot.position.y=py+0.04;world.add(bot);
+ const wat=new T.Mesh(new T.CircleGeometry(3.45,40),new T.MeshLambertMaterial({color:0x4aa3c9,transparent:true,opacity:0.92}));
+ wat.rotation.x=-Math.PI/2;wat.position.y=py+0.72;world.add(wat);
+ const rim2=new T.Mesh(new T.RingGeometry(3.45,3.85,48),mat([0xd6cdb4]));
+ rim2.rotation.x=-Math.PI/2;rim2.position.y=py+1.03;world.add(rim2);
+ CY(0xd6cdb4,0,py+1.45,0,0.3,0.9);
+ CY(0xbfb59b,0,py+1.95,0,0.55,0.18);
+ CY(0xd6cdb4,0,py+2.15,0,0.1,0.4);
 
  /* نخيل حول الساحة */
  for(let i=0;i<14;i++){
