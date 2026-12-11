@@ -1531,7 +1531,7 @@ window.__w4cd=v=>{camDist=v};
     m.scale.setScalar(s);
     m.position.y=-box.min.y*s;
     m.rotation.y=0;
-    grp=new T.Group(); grp.add(m); scene.add(grp);window.__avRoot=grp;window.__avModel=m;window.__w4P=P;window.__w4player=function(){return player};window.__w4look=function(){return cur&&cur.look||null};
+    grp=new T.Group(); grp.add(m); scene.add(grp);window.__avRoot=grp;window.__avModel=m;window.__w4P=P;window.__w4player=function(){return player};window.__w4look=function(){return cur&&cur.look||null};window.__w4setLook=function(L){if(cur)cur.look=L.slice();setPlayerLook();if(window.__retint)window.__retint();};
     ready=true; window.__avatarReady=true; window.__avatarErr=null;
    }, function(e){ if(window.__avProgress&&e&&e.total) window.__avProgress(e.loaded/e.total); }, function(e){ window.__avatarErr=String(e&&e.message||e).slice(0,200); });
   }catch(e){ window.__avatarErr=String(e).slice(0,200); }
@@ -1654,11 +1654,71 @@ staleCheck();
   window.__navdot=b;
  }
 
+ window.__retint=tint;
  requestAnimationFrame(loop);
+})();
+
+/* ===== محرر الشخصية (يشتغل فعلاً على الأفاتار) ===== */
+(function(){
+ const SKC=[[0.96,0.83,0.7],[0.91,0.72,0.56],[0.78,0.56,0.37],[0.64,0.42,0.25],[0.43,0.27,0.16]];
+ const HCC=[[0.12,0.1,0.09],[0.29,0.18,0.11],[0.54,0.35,0.17],[0.85,0.7,0.42],[0.71,0.25,0.18]];
+ const SHC=[[0.18,0.44,0.66],[0.18,0.55,0.34],[0.71,0.34,0.23],[0.61,0.44,0.07],[0.48,0.31,0.63],[0.12,0.44,0.47]];
+ const ROWS=[["لون البشرة",0,SKC],["لون الشعر",2,HCC],["لون الهدوم",3,SHC]];
+ const rgb=c=>"rgb("+c.map(v=>Math.round(v*255)).join(",")+")";
+
+ function curLook(){
+  const l=(window.__w4look&&window.__w4look())||null;
+  return (l&&l.length>=4)?l.slice():[0,1,0,0,0,0,0,0];
+ }
+ function apply(L){
+  try{ window.__w4setLook(L); }catch(e){}
+  try{ if(window.cur) window.cur.look=L.slice(); }catch(e){}
+  try{ localStorage.setItem("mj-look", L.join(",")); }catch(e){}
+ }
+ function close(){ const w=document.getElementById("looksheet"); if(w) w.remove(); }
+
+ function open(){
+  if(document.getElementById("looksheet")) return;
+  const L=curLook();
+  const wrap=document.createElement("div"); wrap.id="looksheet";
+  wrap.style.cssText="position:fixed;inset:0;z-index:99999;background:#000a;display:flex;align-items:flex-end";
+  wrap.onclick=function(e){ if(e.target===wrap) close(); };
+  const box=document.createElement("div");
+  box.style.cssText="background:#0b1727;color:#fff;width:100%;border-radius:18px 18px 0 0;padding:16px 16px 22px;font:600 14px/1.6 system-ui;max-height:72vh;overflow:auto;box-shadow:0 -8px 30px #0008";
+  let h='<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><h3 style="margin:0;flex:1;color:#ffe9a8">🧑‍🎨 تعديل الشخصية</h3><button id="lkx" style="background:#ffffff18;color:#fff;border:0;border-radius:10px;padding:6px 12px;font:600 13px system-ui">إغلاق</button></div>';
+  ROWS.forEach(function(r,i){
+   h+='<div style="margin-top:12px"><div style="opacity:.85;margin-bottom:6px">'+r[0]+'</div><div style="display:flex;gap:8px;flex-wrap:wrap">';
+   r[2].forEach(function(c,j){
+    h+='<button data-lk="'+i+'" data-lv="'+j+'" style="width:40px;height:40px;border-radius:50%;border:2px solid '+(L[r[1]]==j?"#ffd98f":"#ffffff33")+';background:'+rgb(c)+'"></button>';
+   });
+   h+='</div></div>';
+  });
+  h+='<p style="opacity:.6;font-size:12px;margin:14px 0 0">التغيير بيتطبق على الشخصية في العالم على طول.</p>';
+  box.innerHTML=h;
+  wrap.appendChild(box); document.body.appendChild(wrap);
+  box.querySelector("#lkx").onclick=close;
+  box.querySelectorAll("[data-lk]").forEach(function(b){
+   b.onclick=function(){
+    const i=+b.getAttribute("data-lk"), v=+b.getAttribute("data-lv");
+    L[ROWS[i][1]]=v; apply(L);
+    box.querySelectorAll('[data-lk="'+i+'"]').forEach(function(o){
+     o.style.border="2px solid "+(o===b?"#ffd98f":"#ffffff33");
+    });
+   };
+  });
+ }
+
+ document.addEventListener("click", function(e){
+  const t=e.target.closest && e.target.closest('[data-a="mylook"]');
+  if(!t) return;
+  e.preventDefault(); e.stopPropagation();
+  open();
+ }, true);
+ window.__openLook=open;
 })();
 
 let sid=null;try{sid=localStorage.getItem(KEY+"-s")}catch(e){}
 const sa=sid&&byId(sid);if(sa&&sa.st==="ok"&&!isBan(sa)){requestAnimationFrame(()=>enter(sa,true))}else loginUI();
 </script>
 </body>
-   </html>
+</html>
