@@ -877,6 +877,81 @@ return `<div class="foot"><div class="soc">${soc}</div>
 <div class="soc"><a class="btn sm" href="tel:${tx("ph1")}">📞 ${TT("الإدارة","Admin")} · <span dir="ltr">${esc(tx("ph1"))}</span></a><a class="btn sm" href="tel:${tx("ph2")}">📞 ${TT("قائدة ريم (المشرف العام)","Reem (Supervisor)")} · <span dir="ltr">${esc(tx("ph2"))}</span></a><a class="btn sm" href="tel:${tx("ph3")}">📞 ${TT("قائد محمد أبو عوف (القائد العام)","Mohamed (Leader)")} · <span dir="ltr">${esc(tx("ph3"))}</span></a></div>
 <div class="ctr"><small><b>${esc(tx("title"))}</b> · ${esc(tx("sub"))}<br>${esc(tx("addr"))}</small></div></div>`};
 
+/* ================== تخصيص الشخصية: حجاب ولبس محتشم + تفاصيل ================== */
+(function(){
+if(window.__lk)return;window.__lk=1;
+const DRESS=["قميص وبنطلون","فستان طويل","عباية","زي كشفي"];
+const HIJ=["بدون","حجاب","خمار"];
+const FACE=["عادي","ابتسامة","نظارة"];
+
+function lkOf(L){
+ const a=(L||[]).slice();
+ while(a.length<8)a.push(0);
+ return {sk:a[0]|0,hs:a[1]|0,hc:a[2]|0,sh:a[3]|0,sc:a[4]|0,dr:a[5]|0,hj:a[6]|0,fc:a[7]|0};
+}
+
+av=function(g,px,py,L,m,s){
+ const o=lkOf(L),b=m?Math.sin(m*10)*1.4:0,k=m?Math.sin(m*10)*2:0;
+ g.save();g.translate(px,py);g.scale(s||1,s||1);
+ g.fillStyle="#0004";g.beginPath();g.ellipse(0,0,9,4,0,0,7);g.fill();
+ // legs / dress
+ if(o.dr===0||o.dr===3){
+  g.fillStyle="#2b3a4f";g.fillRect(-5,-10,4,10+k);g.fillRect(1,-10,4,10-k);
+  if(o.dr===3){g.fillStyle="#8a6b2a";g.fillRect(-6,-6,5,6);g.fillRect(1,-6,5,6)}
+ }else{
+  g.fillStyle=SH[o.sh];g.beginPath();g.moveTo(-6,-25+b);g.lineTo(6,-25+b);g.lineTo(9.5,-1);g.lineTo(-9.5,-1);g.closePath();g.fill();
+  g.fillStyle="#00000022";g.fillRect(-9.5,-2,19,2);
+ }
+ // torso
+ if(o.dr!==1&&o.dr!==2){g.fillStyle=SH[o.sh];g.beginPath();g.roundRect(-7,-24+b,14,15,4);g.fill()}
+ else{g.fillStyle=SH[o.sh];g.beginPath();g.roundRect(-7,-25+b,14,16,4);g.fill()}
+ // scarf
+ if(o.sc){g.fillStyle="#c0392b";g.fillRect(-5,-26+b,10,4)}
+ // hijab back
+ if(o.hj>0){
+  g.fillStyle=HC[o.hc];g.beginPath();g.arc(0,-32+b,11.5,0,7);g.fill();
+  if(o.hj===2){g.beginPath();g.moveTo(-11.5,-32+b);g.lineTo(11.5,-32+b);g.lineTo(13,-12+b);g.lineTo(-13,-12+b);g.closePath();g.fill()}
+  else{g.fillRect(-11.5,-33+b,23,15)}
+ }
+ // hair
+ if(o.hj===0){
+  if(o.hs===1){g.fillStyle=HC[o.hc];g.fillRect(-8,-37+b,16,17)}
+  if(o.hs===3){g.fillStyle=HC[o.hc];g.beginPath();g.arc(0,-32+b,10,0,7);g.fill();g.fillRect(-10,-32+b,20,13)}
+  g.fillStyle=HC[o.hc];if(o.hs<2){g.beginPath();g.arc(0,-33+b,8,Math.PI,0);g.fill()}
+  if(o.hs===2){g.fillStyle="#6b4a2b";g.beginPath();g.ellipse(0,-38+b,11,3,0,0,7);g.fill();g.fillRect(-6,-46+b,12,8)}
+ }
+ // head
+ g.fillStyle=SK[o.sk];g.beginPath();g.arc(0,-32+b,o.hj>0?6.6:7.5,0,7);g.fill();
+ // hijab front band
+ if(o.hj>0){g.fillStyle=HC[o.hc];g.beginPath();g.arc(0,-32+b,7.2,Math.PI*1.02,Math.PI*1.98);g.fill();
+  g.fillRect(-7.2,-33+b,14.4,2)}
+ // face
+ g.fillStyle="#222";g.fillRect(-3,-33+b,1.7,2.4);g.fillRect(1.5,-33+b,1.7,2.4);
+ if(o.fc===1){g.strokeStyle="#8a3b2a";g.lineWidth=1;g.beginPath();g.arc(0,-30.5+b,2.6,0.2,Math.PI-0.2);g.stroke()}
+ if(o.fc===2){g.strokeStyle="#333";g.lineWidth=1.1;g.strokeRect(-4.6,-34.4+b,3.6,3);g.strokeRect(1,-34.4+b,3.6,3);g.beginPath();g.moveTo(-1,-33+b);g.lineTo(1,-33+b);g.stroke()}
+ g.restore();
+};
+
+dsg=function(p){
+ const arr=LK[p]||[];
+ while(arr.length<8)arr.push(0);
+ const cur=i=>arr[i]|0;
+ const sw=(i,list)=>list.map((c,v)=>'<button style="background:'+c+'" class="'+(cur(i)===v?"on2":"")+'" data-a="lk" data-p="'+p+'" data-i="'+i+'" data-v="'+v+'" aria-label="'+(v+1)+'"></button>').join("");
+ const tb=(i,names)=>names.map((n,v)=>'<button class="t '+(cur(i)===v?"on2":"")+'" data-a="lk" data-p="'+p+'" data-i="'+i+'" data-v="'+v+'">'+n+'</button>').join("");
+ return '<div class="who"><canvas class="dgc" id="'+p+'_cv" width="120" height="150"></canvas><div>'
+ +'<b>🎭 صمّم شخصيتك / Design your character</b>'
+ +'<small>بشرة</small><div class="sw">'+sw(0,SK)+'</div>'
+ +'<small>شعر</small><div class="sw">'+tb(1,HN)+'</div>'
+ +'<small>لون الشعر / الحجاب</small><div class="sw">'+sw(2,HC)+'</div>'
+ +'<small>لون اللبس</small><div class="sw">'+sw(3,SH)+'</div>'
+ +'<small>اللبس</small><div class="sw">'+tb(5,DRESS)+'</div>'
+ +'<small>الحجاب</small><div class="sw">'+tb(6,HIJ)+'</div>'
+ +'<small>الوش</small><div class="sw">'+tb(7,FACE)+'</div>'
+ +'<small>الشارة الحمراء</small><div class="sw">'+tb(4,["بدون","بشارة"])+'</div>'
+ +'</div></div>';
+};
+})();
+
 /* ================== المرحلة ٣ — عالم ثلاثي الأبعاد حقيقي ================== */
 (function(){
 if(window.__w3)return;window.__w3=1;
@@ -1063,6 +1138,7 @@ const HCC=[[0.12,0.1,0.09],[0.29,0.18,0.11],[0.54,0.35,0.17],[0.85,0.7,0.42],[0.
 const SHC=[[0.18,0.44,0.66],[0.18,0.55,0.34],[0.71,0.34,0.23],[0.61,0.44,0.07],[0.48,0.31,0.63],[0.12,0.44,0.47]];
 function avatarGeom(look){
  const sk=SKC[(look[0]|0)%5]||SKC[0],hc=HCC[(look[2]|0)%5]||HCC[0],sh=SHC[(look[3]|0)%6]||SHC[0];
+ const dr=(look[5]|0),hj=(look[6]|0),fc=(look[7]|0);
  const P=[],N=[],C=[];
  const add=(cx,cy,cz,w,h,d,c)=>{
   const x0=cx-w/2,x1=cx+w/2,y0=cy,y1=cy+h,z0=cz-d/2,z1=cz+d/2;
@@ -1075,15 +1151,33 @@ function avatarGeom(look){
   q([x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1],[0,1,0])};
  const pants=[0.2,0.25,0.42];
  add(0,1.02,0,0.62,0.78,0.34,sh);
- add(0,1.82,0,0.42,0.44,0.4,sk);
- add(0,2.16,0.01,0.46,0.14,0.44,hc);
- add(0,1.9,0.19,0.3,0.08,0.04,[0.12,0.1,0.09]);
  add(-0.44,1.08,0,0.2,0.72,0.2,sh);
  add(0.44,1.08,0,0.2,0.72,0.2,sh);
- add(-0.16,0.5,0,0.24,0.72,0.26,pants);
- add(0.16,0.5,0,0.24,0.72,0.26,pants);
- add(-0.16,0.06,0.05,0.26,0.16,0.36,[0.15,0.13,0.12]);
- add(0.16,0.06,0.05,0.26,0.16,0.36,[0.15,0.13,0.12]);
+ if(dr===1||dr===2){
+  add(0,0.72,0,0.72,0.42,0.44,sh);
+  add(0,0.26,0,0.92,0.5,0.56,sh);
+  if(dr===2){add(0,0.06,0,0.98,0.16,0.6,sh.map(v=>v*0.9))}
+ }else{
+  add(-0.16,0.5,0,0.24,0.72,0.26,pants);
+  add(0.16,0.5,0,0.24,0.72,0.26,pants);
+  add(-0.16,0.06,0.05,0.26,0.16,0.36,[0.15,0.13,0.12]);
+  add(0.16,0.06,0.05,0.26,0.16,0.36,[0.15,0.13,0.12]);
+ }
+ add(0,1.82,0,0.42,0.44,0.4,sk);
+ if(hj>0){
+  add(0,1.86,-0.13,0.54,0.54,0.14,hc);
+  add(0,2.24,0,0.54,0.14,0.52,hc);
+  add(-0.26,1.92,0,0.1,0.52,0.5,hc);
+  add(0.26,1.92,0,0.1,0.52,0.5,hc);
+  add(0,1.98,0.19,0.5,0.12,0.06,hc);
+  if(hj===2){add(0,1.42,0,0.56,0.5,0.44,hc);add(0,1.05,0,0.62,0.4,0.5,hc)}
+  else{add(0,1.6,0,0.46,0.3,0.38,hc)}
+ }else{
+  add(0,2.16,0.01,0.46,0.14,0.44,hc);
+  add(0,1.9,0.19,0.3,0.08,0.04,[0.12,0.1,0.09]);
+ }
+ if(fc===1)add(0,1.86,0.19,0.16,0.04,0.05,[0.42,0.2,0.16]);
+ if(fc===2){add(-0.11,1.94,0.2,0.14,0.09,0.03,[0.1,0.1,0.12]);add(0.11,1.94,0.2,0.14,0.09,0.03,[0.1,0.1,0.12])}
  add(0,1.72,0.02,0.5,0.14,0.42,[0.85,0.7,0.2]);
  add(0,0.02,0,1.1,0.02,1.1,[0.18,0.3,0.16]);
  return {P,N,C};
@@ -1216,6 +1310,8 @@ function frame3b(t){
  if(!cur){if(hud)hud.style.display="none";return}
  hud.style.display="";
  if(!gl){if(!initGL())return}
+ const sig=(cur&&cur.look)?cur.look.join(","):"";
+ if(sig!==window.__lkSig){window.__lkSig=sig;setAvatar()}
  if(needResize||cv3.clientWidth!==W2||cv3.clientHeight!==H2){resize();needResize=false}
  const dsEl=document.getElementById("ds");
  const dsOpen=dsEl?!dsEl.hidden:false;
@@ -1298,7 +1394,7 @@ setInterval(()=>{
  if(dsEl&&!dsEl.hidden){lblWrap.innerHTML="";return}
  const r=cv3.getBoundingClientRect();
  const cy2=Math.cos(camPitch),sy2=Math.sin(camPitch);
- const cam=[P.x+Math.sin(camYaw)*camDist*cy2,P.y+1.9+dEff*sy2,P.z+Math.cos(camYaw)*dEff*cy2];
+ const cam=[P.x+Math.sin(camYaw)*camDist*cy2,P.y+1.9+camDist*sy2,P.z+Math.cos(camYaw)*camDist*cy2];
  const proj=M4.mul(M4.per(1.02,cv3.clientWidth/Math.max(1,cv3.clientHeight),0.1,620),M4.look(cam,[P.x,P.y+1.55,P.z],[0,1,0]));
  let h="",shown=0;
  const cand=BLDS.map(b=>({b:b,d:Math.hypot(P.x-b.x,P.z-b.z)})).filter(o=>o.d<75).sort((a,c)=>a.d-c.d).slice(0,5);
