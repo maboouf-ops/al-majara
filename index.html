@@ -1351,7 +1351,7 @@ NPC_LOOKS.forEach((L,i)=>{
 function setPlayerLook(){if(player)scene.remove(player);player=makeChar(cur&&cur.look?cur.look:null,true);scene.add(player)}
 
 /* ---------- input ---------- */
-let camYaw=0,camPitch=0.22,camDist=4.6;
+let camYaw=0,camPitch=0.16,camDist=3.6;
 const keys={};
 addEventListener("keydown",e=>{const k=e.key.toLowerCase();keys[k]=1;if(k==="enter")tryEnter();
  if(["arrowup","arrowdown","arrowleft","arrowright"].includes(k))e.preventDefault()});
@@ -1393,7 +1393,7 @@ s2.textContent="#w4hud{position:fixed;inset:0;pointer-events:none;z-index:6}"
 +"#w4z button:active{background:#e0b84a;color:#0b1727}"
 +"#w4tip{position:absolute;top:58px;left:50%;transform:translateX(-50%);background:#0b1727aa;color:#fff;font:12px system-ui;padding:4px 10px;border-radius:10px;white-space:nowrap}";
 document.head.appendChild(s2);
-const topBtn=hud.querySelector("#w4top");let topView=false;if(topBtn){topBtn.onclick=function(){topView=!topView;if(topView){camPitch=1.32;camDist=52;topBtn.textContent="🚶 منظر عادي";}else{camPitch=0.30;camDist=7;topBtn.textContent="🗺 منظر علوي";}}};
+const topBtn=hud.querySelector("#w4top");let topView=false;if(topBtn){topBtn.onclick=function(){topView=!topView;if(topView){camPitch=1.32;camDist=52;topBtn.textContent="🚶 منظر عادي";}else{camPitch=0.16;camDist=3.6;topBtn.textContent="🗺 منظر علوي";}}};
 const joyEl=hud.querySelector("#w4joy"),joyKnob=joyEl.querySelector("i"),enterBtn=hud.querySelector("#w4enter"),tipEl=hud.querySelector("#w4tip");
 let near=null;
 function tryEnter(){if(near)doEnter(near)}
@@ -1476,10 +1476,10 @@ function step(t){
 
  const cy2=Math.cos(camPitch),sy2=Math.sin(camPitch);
  const dEff=camDist*(camera.aspect<0.75?1.2:1);
- camPos.set(P.x+Math.sin(camYaw)*dEff*cy2,P.y+1.25+dEff*sy2,P.z+Math.cos(camYaw)*dEff*cy2);
+ camPos.set(P.x+Math.sin(camYaw)*dEff*cy2,P.y+1.5+dEff*sy2,P.z+Math.cos(camYaw)*dEff*cy2);
  const minY=terrainH(camPos.x,camPos.z)+1.2;
  if(camPos.y<minY)camPos.y=minY;
- tgt.set(P.x,P.y+1.05,P.z);
+ tgt.set(P.x,P.y+1.35,P.z);
  camera.position.copy(camPos);camera.lookAt(tgt);
 
  const bob=Math.sin(P.walk*6)*0.045*Math.min(1,P.spd/3);
@@ -1529,7 +1529,7 @@ window.__w4cd=v=>{camDist=v};
     const m=g.scene;
     const box=new T.Box3().setFromObject(m);
     const h=(box.max.y-box.min.y)||1.6;
-    const s=0.32;
+    const s=0.52;
     m.scale.setScalar(s);
     m.position.y=-box.min.y*s;
     m.rotation.y=0;
