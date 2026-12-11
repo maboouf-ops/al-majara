@@ -135,6 +135,12 @@ header img,.lg,.lgo{width:30px;height:30px}
 
 </style>
 <script src="three.min.js"></script>
+<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
+<script type="module">
+import * as THREE_M from "three";
+import {GLTFLoader} from "./GLTFLoader.js";
+window.THREE_M=THREE_M; window.GLTFLoader=GLTFLoader;
+</script>
 </head>
 <body>
 <header id="hd" hidden>
@@ -1508,6 +1514,37 @@ requestAnimationFrame(tick);
 window.__w4tp=(x,z)=>{P.x=x;P.z=z;P.y=terrainH(x,z)};
 window.__w4cam=(y,p)=>{camYaw=y;camPitch=p};
 window.__w4cd=v=>{camDist=v};
+
+/* ===== الأفاتار الحقيقي (موديل VRM/GLB) ===== */
+(function(){
+ const AV_URL = window.__AVATAR_URL || "https://cdn.jsdelivr.net/gh/pixiv/three-vrm@dev/packages/three-vrm/examples/models/VRM1_Constraint_Twist_Sample.vrm";
+ let grp=null, ready=false, tries=0;
+ function start(){
+  const T=window.THREE_M, L=window.GLTFLoader;
+  if(!T||!L){ if(tries++<60) setTimeout(start,250); return; }
+  try{
+   new L().load(AV_URL, function(g){
+    const m=g.scene;
+    const box=new T.Box3().setFromObject(m);
+    const h=(box.max.y-box.min.y)||1.6;
+    const s=0.32;
+    m.scale.setScalar(s);
+    m.position.y=-box.min.y*s;
+    m.rotation.y=0;
+    grp=new T.Group(); grp.add(m); scene.add(grp);
+    ready=true; window.__avatarReady=true; window.__avatarErr=null;
+   }, undefined, function(e){ window.__avatarErr=String(e&&e.message||e).slice(0,200); });
+  }catch(e){ window.__avatarErr=String(e).slice(0,200); }
+ }
+ function tick(){
+  requestAnimationFrame(tick);
+  if(!ready||!grp) return;
+  grp.position.set(P.x, P.y, P.z);
+  grp.rotation.y = P.ang + Math.PI;
+  if(player && player.visible) player.visible=false;
+ }
+ start(); tick();
+})();
 })();
 staleCheck();
 
@@ -1515,4 +1552,4 @@ let sid=null;try{sid=localStorage.getItem(KEY+"-s")}catch(e){}
 const sa=sid&&byId(sid);if(sa&&sa.st==="ok"&&!isBan(sa)){requestAnimationFrame(()=>enter(sa,true))}else loginUI();
 </script>
 </body>
-                                                                                   </html>
+   </html>
