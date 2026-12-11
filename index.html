@@ -989,7 +989,7 @@ st.textContent="#cv{display:none!important}"
 +"radial-gradient(ellipse 70% 22% at 72% 10%,#b08cff5e 0%,transparent 74%),"
 +"radial-gradient(closest-side at 24% 30%,#ffffff55 0%,#ffffff22 46%,transparent 72%),"
 +"radial-gradient(closest-side at 62% 20%,#ffffff44 0%,#ffffff18 50%,transparent 76%),"
-+"linear-gradient(#2b3f86 0%,#4c5fa8 26%,#8e86c4 52%,#e0a9c0 74%,#ffd9c0 100%)}";
++"linear-gradient(#6fb3e6 0%,#9ccdee 34%,#c8e6f8 64%,#eaf6ff 100%)}";
 document.head.appendChild(st);
 cv.parentNode.insertBefore(cv3,cv);
 
@@ -1036,11 +1036,12 @@ renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));
 renderer.outputColorSpace=T.SRGBColorSpace;
 renderer.setClearColor(0x000000,0);
 const scene=new T.Scene();
-scene.fog=new T.Fog(0xb9c4e8,120,420);
-const camera=new T.PerspectiveCamera(58,1,0.1,900);
-const hemi=new T.HemisphereLight(0xcfd8ff,0x6b7a52,1.05);scene.add(hemi);
-const sun=new T.DirectionalLight(0xffe9c8,0.85);sun.position.set(60,110,40);scene.add(sun);
-scene.add(new T.AmbientLight(0xbfc8ff,0.45));
+scene.fog=new T.Fog(0xb9d3ea,90,520);
+const camera=new T.PerspectiveCamera(62,1,0.1,900);
+const hemi=new T.HemisphereLight(0xcfe4f7,0x4c5a3c,0.95);scene.add(hemi);
+const sun=new T.DirectionalLight(0xfff2d8,1.15);sun.position.set(60,110,40);scene.add(sun);
+const fillL=new T.DirectionalLight(0x9fc4e8,0.35);fillL.position.set(-70,45,-40);scene.add(fillL);
+scene.add(new T.AmbientLight(0xdce9f7,0.28));
 
 function mat(c,opt){return new T.MeshLambertMaterial(Object.assign({color:new T.Color(c[0],c[1],c[2])},opt||{}))}
 function rgb(c){return new T.Color(c[0],c[1],c[2])}
