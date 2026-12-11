@@ -984,13 +984,17 @@ const st=document.createElement("style");
 st.textContent="#cv{display:none!important}"
 +"#cv3{flex:1 1 auto;height:0;min-height:0;width:100%;display:block;touch-action:none;background:transparent}"
 +"#cv3{background:"
++"radial-gradient(ellipse 120% 42% at 50% 108%,#ffe6c2aa 0%,transparent 70%),"
++"radial-gradient(ellipse 70% 26% at 18% 26%,#b6f0d855 0%,transparent 72%),"
++"radial-gradient(ellipse 60% 22% at 78% 20%,#c9b6ff55 0%,transparent 74%),"
++"radial-gradient(ellipse 55% 18% at 48% 34%,#8ff0c844 0%,transparent 76%),"
 +"radial-gradient(closest-side at 22% 15%,#ffffffcc 0%,#ffffff55 46%,transparent 72%),"
 +"radial-gradient(closest-side at 35% 19%,#ffffffaa 0%,#ffffff44 50%,transparent 76%),"
 +"radial-gradient(closest-side at 60% 10%,#ffffffbb 0%,#ffffff44 48%,transparent 74%),"
 +"radial-gradient(closest-side at 70% 17%,#ffffff88 0%,#ffffff33 50%,transparent 78%),"
 +"radial-gradient(closest-side at 88% 28%,#ffffff99 0%,#ffffff33 46%,transparent 72%),"
 +"radial-gradient(circle at 76% 20%,#fffdf0 0%,#ffeeb0 2.4%,#ffd97a33 7%,transparent 14%),"
-+"linear-gradient(#3f86d0 0%,#79b2e2 40%,#b7d8f0 66%,#e9f2f8 100%)}";
++"linear-gradient(#6fb0e6 0%,#9cc9ec 34%,#cfe6f5 64%,#fde6cf 100%)}";
 document.head.appendChild(st);
 cv.parentNode.insertBefore(cv3,cv);
 
@@ -1438,8 +1442,8 @@ function frame3b(t){
  if(gl.getError()===gl.INVALID_OPERATION){gl=null;initGL();return}
  gl.uniformMatrix4fv(U.mvp,false,new Float32Array(mvp));
  gl.uniform3f(U.cam,camPos[0],camPos[1],camPos[2]);
- gl.uniform3f(U.light,0.45,0.82,0.36);
- gl.uniform3f(U.fog,0.80,0.87,0.93);
+ gl.uniform3f(U.light,0.42,0.80,0.42);
+ gl.uniform3f(U.fog,0.86,0.90,0.95);
  gl.uniform2f(U.fr,150,420);
  const I=M4.i();
  const draw=(buf,count,m)=>{
