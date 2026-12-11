@@ -1623,6 +1623,10 @@ staleCheck();
   }
   const cfgNow=window.__avatarCfg||{};
   if(window.__avRoot) window.__avRoot.visible=!!cfgNow.g;
+  if(window.__avatarReady && !cfgNow.g && window.__inWorld && !window.__creatorOpened){
+   window.__creatorOpened=1;
+   setTimeout(function(){ if(window.__openLook) window.__openLook(); }, 400);
+  }
   if(!bones || !window.__avRoot) return;
   const hd=document.getElementById("hd");
   if(hd){
@@ -1995,4 +1999,4 @@ LICENSE NOTES - third-party assets used by this app
    madjin/vrm-samples vroid/masc_vroid.vrm license Other, redistribution not granted.
 -->
 </body>
-                                                      </html>
+                     </html>
