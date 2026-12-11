@@ -1378,7 +1378,7 @@ cv3.addEventListener("wheel",e=>{e.preventDefault();camDist=clamp(camDist+e.delt
 
 /* ---------- HUD ---------- */
 const hud=document.createElement("div");hud.id="w4hud";
-hud.innerHTML='<div id="w4joy"><i></i></div><button id="w4enter" hidden>ادخل</button>'
+hud.innerHTML='<div id="w4joy"><i></i></div><button id="w4enter" hidden>ادخل</button><button id="w4top">🗺 منظر علوي</button>'
  +'<div id="w4z"><button id="w4zin" aria-label="تكبير">+</button><button id="w4zout" aria-label="تصغير">−</button></div>'
  +'<div id="w4tip">اسحب لتلف الكاميرا · عصا التحكم للمشي · اقترب من أي مبنى للدخول</div>';
 document.body.appendChild(hud);
@@ -1386,12 +1386,14 @@ const s2=document.createElement("style");
 s2.textContent="#w4hud{position:fixed;inset:0;pointer-events:none;z-index:6}"
 +"#w4joy{position:absolute;bottom:26px;inset-inline-start:26px;width:112px;height:112px;border-radius:50%;background:#0b172755;border:2px solid #ffffff66;display:none}"
 +"#w4joy i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#e0b84acc;border:2px solid #fff8}"
++"#w4top{position:absolute;top:64px;inset-inline-end:10px;pointer-events:auto;font:600 13px system-ui;padding:8px 12px;border-radius:12px;border:2px solid #ffffff55;background:#0b1727cc;color:#ffe9a8}"
 +"#w4enter{position:absolute;bottom:120px;left:50%;transform:translateX(-50%);pointer-events:auto;font:600 16px system-ui;padding:10px 24px;border-radius:14px;border:2px solid #e0b84a;background:#0b1727dd;color:#fff;display:none}"
 +"#w4z{position:absolute;bottom:150px;inset-inline-end:16px;display:flex;flex-direction:column;gap:10px;pointer-events:auto}"
 +"#w4z button{width:46px;height:46px;border-radius:50%;border:2px solid #ffffff66;background:#0b1727aa;color:#fff;font:600 22px/1 system-ui}"
 +"#w4z button:active{background:#e0b84a;color:#0b1727}"
 +"#w4tip{position:absolute;top:58px;left:50%;transform:translateX(-50%);background:#0b1727aa;color:#fff;font:12px system-ui;padding:4px 10px;border-radius:10px;white-space:nowrap}";
 document.head.appendChild(s2);
+const topBtn=hud.querySelector("#w4top");let topView=false;if(topBtn){topBtn.onclick=function(){topView=!topView;if(topView){camPitch=1.32;camDist=52;topBtn.textContent="🚶 منظر عادي";}else{camPitch=0.30;camDist=7;topBtn.textContent="🗺 منظر علوي";}}};
 const joyEl=hud.querySelector("#w4joy"),joyKnob=joyEl.querySelector("i"),enterBtn=hud.querySelector("#w4enter"),tipEl=hud.querySelector("#w4tip");
 let near=null;
 function tryEnter(){if(near)doEnter(near)}
@@ -1456,10 +1458,10 @@ function step(t){
   if(keys["a"]||keys["arrowleft"])mx-=1;
   if(keys["d"]||keys["arrowright"])mx+=1;
   const len=Math.hypot(mx,mz),run=keys["shift"]?1.7:1;
-  if(len>0.08){
+  if(len>0.14){
    const sp=Math.min(1,len)*4.4*run;
    const ca=Math.cos(camYaw),sa=Math.sin(camYaw);
-   const dx=(mx*ca-mz*sa)/len,dz=(mx*sa+mz*ca)/len;
+   const dx=(mx*ca+mz*sa)/len,dz=(-mx*sa+mz*ca)/len;
    P.x+=dx*sp*dt;P.z+=dz*sp*dt;
    P.ang=Math.atan2(dx,dz);P.walk+=dt*sp*0.85;P.spd=sp;
   }else{P.spd=0;P.walk+=dt*0.5}
@@ -1540,7 +1542,7 @@ window.__w4cd=v=>{camDist=v};
   requestAnimationFrame(tick);
   if(!ready||!grp) return;
   grp.position.set(P.x, P.y, P.z);
-  grp.rotation.y = P.ang + Math.PI;
+  grp.rotation.y = P.ang;
   if(player && player.visible) player.visible=false;
  }
  start(); tick();
@@ -1597,7 +1599,7 @@ staleCheck();
  function loop(ts){
   requestAnimationFrame(loop);
   const t = (ts||0)/1000, dt = last ? Math.min(0.05, t-last) : 0.016; last = t;
-  if(window.__avatarReady && !bones){ collect(); tint(); hideBar(); topbar(); }
+  if(window.__avatarReady && !bones){ collect(); applyCfg(window.__avatarCfg||null); hideBar(); topbar(); }
   if(!bones || !window.__avRoot) return;
   const hd=document.getElementById("hd");
   if(hd){
@@ -1626,23 +1628,32 @@ staleCheck();
   rot("head", AX, -br*0.5);
  }
 
- function tint(){
-  const look = (window.__w4look && window.__w4look()) || null;
-  const m = window.__avModel; if(!m || !look) return;
-  const HCC=[[0.12,0.1,0.09],[0.29,0.18,0.11],[0.54,0.35,0.17],[0.85,0.7,0.42],[0.71,0.25,0.18]];
+ function applyCfg(c){
+  const m=window.__avModel, g=window.__avRoot;
+  if(!m||!g) return;
+  c=c||{};
+  const HCC=[[0.12,0.1,0.09],[0.29,0.18,0.11],[0.54,0.35,0.17],[0.85,0.7,0.42],[0.71,0.25,0.18],[0.6,0.62,0.7]];
+  const SKC=[[0.96,0.83,0.7],[0.91,0.72,0.56],[0.78,0.56,0.37],[0.64,0.42,0.25],[0.43,0.27,0.16]];
   const SHC=[[0.18,0.44,0.66],[0.18,0.55,0.34],[0.71,0.34,0.23],[0.61,0.44,0.07],[0.48,0.31,0.63],[0.12,0.44,0.47]];
-  const hc=HCC[(look[2]|0)%5]||HCC[0], sc=SHC[(look[3]|0)%6]||SHC[0];
+  g.scale.setScalar(c.h||1);
+  if(bones&&bones.head) bones.head.scale.setScalar(c.head||1);
+  if(bones&&bones.chest){ const b=c.build||1; bones.chest.scale.set(b,1,b); }
+  if(bones&&bones.hips){ const b=c.build||1; bones.hips.scale.set(b,1,b); }
+  const hc=HCC[(c.hair|0)%6]||HCC[0], sc=SHC[(c.shirt|0)%6]||SHC[0], sk=SKC[(c.skin|0)%5]||SKC[0];
   m.traverse(function(o){
-   if(!o.isMesh || !o.material) return;
-   const arr = Array.isArray(o.material)?o.material:[o.material];
+   if(!o.isMesh||!o.material) return;
+   const arr=Array.isArray(o.material)?o.material:[o.material];
    arr.forEach(function(mt){
-    const n=(mt.name||"")+" "+(o.name||"");
-    if(/hair/i.test(n) && mt.color) mt.color.setRGB(hc[0]*1.4, hc[1]*1.4, hc[2]*1.4);
-    else if(/tops/i.test(n) && mt.color) mt.color.setRGB(sc[0]*1.3, sc[1]*1.3, sc[2]*1.3);
-    else if(/bottoms/i.test(n) && mt.color) mt.color.setRGB(0.24,0.28,0.46);
+    if(!mt.color) return;
+    const n=((mt.name||"")+" "+(o.name||"")).toLowerCase();
+    if(n.indexOf("hair")>=0) mt.color.setRGB(hc[0]*1.5,hc[1]*1.5,hc[2]*1.5);
+    else if(n.indexOf("tops")>=0||n.indexOf("cloth")>=0) mt.color.setRGB(sc[0]*1.35,sc[1]*1.35,sc[2]*1.35);
+    else if(n.indexOf("bottoms")>=0) mt.color.setRGB(0.26,0.30,0.48);
+    else if(n.indexOf("body")>=0||n.indexOf("skin")>=0||n.indexOf("face")>=0) mt.color.setRGB(sk[0]*1.25,sk[1]*1.25,sk[2]*1.25);
    });
   });
  }
+ window.__applyAvatarCfg=applyCfg;
  function topbar(){
   if(document.getElementById("navdot")) return;
   const hd = document.getElementById("hd"); if(!hd) return;
@@ -1654,65 +1665,76 @@ staleCheck();
   window.__navdot=b;
  }
 
- window.__retint=tint;
+ window.__retint=function(){ applyCfg(window.__avatarCfg||null); };
  requestAnimationFrame(loop);
 })();
 
-/* ===== محرر الشخصية (يشتغل فعلاً على الأفاتار) ===== */
+/* ===== صانع الشخصية: سلايدرات + ألوان + حفظ لكل مستخدم ===== */
 (function(){
  const SKC=[[0.96,0.83,0.7],[0.91,0.72,0.56],[0.78,0.56,0.37],[0.64,0.42,0.25],[0.43,0.27,0.16]];
- const HCC=[[0.12,0.1,0.09],[0.29,0.18,0.11],[0.54,0.35,0.17],[0.85,0.7,0.42],[0.71,0.25,0.18]];
+ const HCC=[[0.12,0.1,0.09],[0.29,0.18,0.11],[0.54,0.35,0.17],[0.85,0.7,0.42],[0.71,0.25,0.18],[0.6,0.62,0.7]];
  const SHC=[[0.18,0.44,0.66],[0.18,0.55,0.34],[0.71,0.34,0.23],[0.61,0.44,0.07],[0.48,0.31,0.63],[0.12,0.44,0.47]];
- const ROWS=[["لون البشرة",0,SKC],["لون الشعر",2,HCC],["لون الهدوم",3,SHC]];
- const rgb=c=>"rgb("+c.map(v=>Math.round(v*255)).join(",")+")";
+ const DEF={h:1,build:1,head:1,skin:1,hair:1,shirt:1};
+ const rgb=c=>"rgb("+c.map(v=>Math.round(Math.min(1,v)*255)).join(",")+")";
+ function uid(){ try{ return (window.cur&&(window.cur.id||window.cur.ph))||"guest"; }catch(e){ return "guest"; } }
+ function key(){ return "mj-av-"+uid(); }
+ function load(){ try{ const s=localStorage.getItem(key()); if(s){ const o=JSON.parse(s); return Object.assign({},DEF,o); } }catch(e){} return Object.assign({},DEF); }
+ function save(c){ try{ localStorage.setItem(key(), JSON.stringify(c)); }catch(e){} }
+ function apply(c){ if(window.__applyAvatarCfg) window.__applyAvatarCfg(c); }
+ window.__avatarCfg=load();
 
- function curLook(){
-  const l=(window.__w4look&&window.__w4look())||null;
-  return (l&&l.length>=4)?l.slice():[0,1,0,0,0,0,0,0];
+ function row(label, k, min, max, step, val){
+  return '<div style="margin-top:14px"><div style="display:flex;justify-content:space-between;opacity:.9"><span>'+label+'</span><span data-out="'+k+'">'+Number(val).toFixed(2)+'</span></div>'
+   +'<input type="range" data-k="'+k+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'" style="width:100%;accent-color:#ffd98f"></div>';
  }
- function apply(L){
-  try{ window.__w4setLook(L); }catch(e){}
-  try{ if(window.cur) window.cur.look=L.slice(); }catch(e){}
-  try{ localStorage.setItem("mj-look", L.join(",")); }catch(e){}
+ function swatches(label, k, arr, sel){
+  let h='<div style="margin-top:14px"><div style="opacity:.85;margin-bottom:6px">'+label+'</div><div style="display:flex;gap:8px;flex-wrap:wrap">';
+  arr.forEach(function(c,j){
+   h+='<button data-swat="'+k+'" data-v="'+j+'" style="width:38px;height:38px;border-radius:50%;border:2px solid '+(sel==j?"#ffd98f":"#ffffff33")+';background:'+rgb(c)+'"></button>';
+  });
+  return h+'</div></div>';
  }
- function close(){ const w=document.getElementById("looksheet"); if(w) w.remove(); }
 
  function open(){
   if(document.getElementById("looksheet")) return;
-  const L=curLook();
+  const c=load();
   const wrap=document.createElement("div"); wrap.id="looksheet";
   wrap.style.cssText="position:fixed;inset:0;z-index:99999;background:#000a;display:flex;align-items:flex-end";
-  wrap.onclick=function(e){ if(e.target===wrap) close(); };
+  wrap.onclick=function(e){ if(e.target===wrap) wrap.remove(); };
   const box=document.createElement("div");
-  box.style.cssText="background:#0b1727;color:#fff;width:100%;border-radius:18px 18px 0 0;padding:16px 16px 22px;font:600 14px/1.6 system-ui;max-height:72vh;overflow:auto;box-shadow:0 -8px 30px #0008";
-  let h='<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><h3 style="margin:0;flex:1;color:#ffe9a8">🧑‍🎨 تعديل الشخصية</h3><button id="lkx" style="background:#ffffff18;color:#fff;border:0;border-radius:10px;padding:6px 12px;font:600 13px system-ui">إغلاق</button></div>';
-  ROWS.forEach(function(r,i){
-   h+='<div style="margin-top:12px"><div style="opacity:.85;margin-bottom:6px">'+r[0]+'</div><div style="display:flex;gap:8px;flex-wrap:wrap">';
-   r[2].forEach(function(c,j){
-    h+='<button data-lk="'+i+'" data-lv="'+j+'" style="width:40px;height:40px;border-radius:50%;border:2px solid '+(L[r[1]]==j?"#ffd98f":"#ffffff33")+';background:'+rgb(c)+'"></button>';
-   });
-   h+='</div></div>';
-  });
-  h+='<p style="opacity:.6;font-size:12px;margin:14px 0 0">التغيير بيتطبق على الشخصية في العالم على طول.</p>';
-  box.innerHTML=h;
+  box.style.cssText="background:#0b1727;color:#fff;width:100%;border-radius:18px 18px 0 0;padding:14px 16px 20px;font:600 13px/1.5 system-ui;max-height:80vh;overflow:auto";
+  box.innerHTML='<div style="display:flex;align-items:center;gap:10px"><h3 style="margin:0;flex:1;color:#ffe9a8">🧑‍🎨 صانع الشخصية</h3>'
+   +'<button id="lksave" style="background:#ffd98f;color:#0b1727;border:0;border-radius:10px;padding:8px 14px;font:700 13px system-ui">حفظ</button>'
+   +'<button id="lkx" style="background:#ffffff18;color:#fff;border:0;border-radius:10px;padding:8px 12px;font:600 13px system-ui">إغلاق</button></div>'
+   +row("الطول","h",0.85,1.18,0.01,c.h)
+   +row("الجسم (نحيف ← عريض)","build",0.82,1.3,0.02,c.build)
+   +row("حجم الراس","head",0.85,1.2,0.01,c.head)
+   +swatches("لون البشرة","skin",SKC,c.skin)
+   +swatches("لون الشعر","hair",HCC,c.hair)
+   +swatches("لون الهدوم","shirt",SHC,c.shirt)
+   +'<p style="opacity:.55;font-size:11px;margin:14px 0 0">التغيير بيظهر على طول، و"حفظ" بيثبّته لحسابك.</p>';
   wrap.appendChild(box); document.body.appendChild(wrap);
-  box.querySelector("#lkx").onclick=close;
-  box.querySelectorAll("[data-lk]").forEach(function(b){
+  box.querySelector("#lkx").onclick=function(){ wrap.remove(); };
+  box.querySelector("#lksave").onclick=function(){ save(c); wrap.remove(); };
+  box.querySelectorAll('input[type="range"]').forEach(function(inp){
+   inp.oninput=function(){
+    const k=inp.getAttribute("data-k"); c[k]=parseFloat(inp.value);
+    const o=box.querySelector('[data-out="'+k+'"]'); if(o) o.textContent=Number(c[k]).toFixed(2);
+    apply(c);
+   };
+  });
+  box.querySelectorAll("[data-swat]").forEach(function(b){
    b.onclick=function(){
-    const i=+b.getAttribute("data-lk"), v=+b.getAttribute("data-lv");
-    L[ROWS[i][1]]=v; apply(L);
-    box.querySelectorAll('[data-lk="'+i+'"]').forEach(function(o){
-     o.style.border="2px solid "+(o===b?"#ffd98f":"#ffffff33");
-    });
+    const k=b.getAttribute("data-swat"), v=+b.getAttribute("data-v");
+    c[k]=v; apply(c);
+    box.querySelectorAll('[data-swat="'+k+'"]').forEach(function(o){ o.style.border="2px solid "+(o===b?"#ffd98f":"#ffffff33"); });
    };
   });
  }
-
  document.addEventListener("click", function(e){
   const t=e.target.closest && e.target.closest('[data-a="mylook"]');
   if(!t) return;
-  e.preventDefault(); e.stopPropagation();
-  open();
+  e.preventDefault(); e.stopPropagation(); open();
  }, true);
  window.__openLook=open;
 })();
