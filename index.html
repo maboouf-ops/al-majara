@@ -1804,9 +1804,9 @@ staleCheck();
  function build(){
   if(el||!document.body) return;
   el=document.createElement("div"); el.id="hudclock";
-  el.style.cssText="position:fixed;top:64px;inset-inline-start:8px;z-index:9996;background:#0b1727d9;border:1px solid #ffffff26;border-radius:14px;padding:8px 12px;color:#eef4ff;font:600 12px/1.55 system-ui;text-align:start;max-width:230px;backdrop-filter:blur(4px)";
-  el.innerHTML='<div id="hcTime" style="font-size:15px;color:#ffe9a8"></div><div id="hcDate"></div><div id="hcHij" style="color:#b8e8c8"></div>'
-   +'<div id="hcPray" style="margin-top:6px;padding-top:6px;border-top:1px solid #ffffff1f;font-size:11.5px;line-height:1.7"></div>';
+  el.style.cssText="position:fixed;top:110px;inset-inline-start:8px;z-index:9996;background:#0b1727d9;border:1px solid #ffffff26;border-radius:14px;padding:7px 10px;color:#eef4ff;font:600 11px/1.5 system-ui;text-align:start;max-width:186px;backdrop-filter:blur(4px)";
+  el.innerHTML='<div id="hcTime" style="font-size:14px;color:#ffe9a8"></div><div id="hcDate"></div><div id="hcHij" style="color:#b8e8c8"></div>'
+   +'<div id="hcPray" style="margin-top:6px;padding-top:6px;border-top:1px solid #ffffff1f;font-size:10.5px;line-height:1.65"></div>';
   document.body.appendChild(el);
   tEl=el.querySelector("#hcTime");
  }
@@ -1821,7 +1821,7 @@ staleCheck();
   if(d!==lastDay){
    lastDay=d; cache=times(now);
    const t=cache;
-   el.querySelector("#hcPray").innerHTML="🕌 الفجر "+fmt(t.fajr)+" · الظهر "+fmt(t.dhuhr)+"<br>العصر "+fmt(t.asr)+" · المغرب "+fmt(t.maghrib)+" · العشاء "+fmt(t.isha);
+   el.querySelector("#hcPray").innerHTML="🕌 "+fmt(t.fajr)+" · "+fmt(t.dhuhr)+"<br>"+fmt(t.asr)+" · "+fmt(t.maghrib)+"<br>"+fmt(t.isha);
   }
   setTimeout(tick, 1000);
  }
