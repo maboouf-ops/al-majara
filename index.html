@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مجموعة المجرة الكشفية والإرشادية</title>
+<meta name="theme-color" content="#0b1727">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:,">
+
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="المجرة">
+<meta name="claude:search" content="مدينة افتراضية مجسمة لمجموعة كشفية بزاوية أيزومترية: مباني للإدارة والسكرتارية والمالية والميديا ومنازل للمراحل العشر وساحة معسكر. كل عضو يصمم شخصيته ويتحرك في المدينة. فيها تسجيل بمراجعة، وحسابات تجريبية بلوحات تحكم لكل دور، ولوحة سكرتارية بالمراسلات والاجتماعات والقرارات والمهام.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="style.css">
+<script src="three.min.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE_M from "three";
+import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
+window.THREE_M=THREE_M; window.GLTFLoader=GLTFLoader;
+</script>
+</head>
+<body>
+<div id="dm" role="note" aria-label="نسخة تجريبية"><b>نسخة تجريبية</b><span>&nbsp;— البيانات على جهازك فقط ولا تُرسل</span></div>
+<script>(function(){function m(){var d=document.getElementById("dm");if(!d)return;var h=Math.ceil(d.getBoundingClientRect().height);document.documentElement.style.setProperty("--dmb",h+"px")}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",m);else m();
+addEventListener("resize",m);addEventListener("orientationchange",function(){setTimeout(m,120)});setTimeout(m,400);setTimeout(m,1200);})();</script>
+<header id="hd" hidden>
+<img class="lgo" alt="شعار المجموعة"><b>مجموعة المجرة الكشفية والإرشادية</b><span id="who"></span>
+<div class="hb" id="hb"></div>
+</header>
+<canvas id="cv" aria-label="مدينة المجرة"></canvas>
+<section class="sheet" id="pn" hidden></section>
+<div class="ov" id="au"></div>
+<div class="ov" id="ds" hidden></div>
+<div class="ov" id="shop" hidden></div>
+<div class="ov" id="md" hidden></div>
+<div id="pr"></div>
+<div class="toast" id="ts" role="status" aria-live="polite"></div>
+<script src="src/core.js"></script>
+<script src="src/ui.js"></script>
+<script src="src/world3d31.js"></script>
+<script src="src/character2.js"></script>
+<script src="src/maps5.js"></script>
+<script src="src/rest.js"></script>
+
+<div id="bid" style="position:fixed;bottom:8px;inset-inline-start:10px;z-index:9997;background:#0b1727cc;color:#ffe9a8;font:700 11px system-ui;padding:3px 8px;border-radius:8px">v8</div><script>window.BUILD="v8";</script>
+<!--
+LICENSE NOTES - third-party assets used by this app
+1) 3D avatar model: VRM1_Constraint_Twist_Sample
+   Author: pixiv Inc. Source: https://github.com/pixiv/three-vrm (packages/three-vrm/examples/models)
+   Loaded at runtime from: https://cdn.jsdelivr.net/gh/pixiv/three-vrm@dev/packages/three-vrm/examples/models/VRM1_Constraint_Twist_Sample.vrm
+   License: VRM Public License 1.0 - https://vrm.dev/en/licenses/1.0/
+   Flags read from the model metadata: allowRedistribution true, modification allowModificationRedistribution,
+   creditNotation unnecessary, commercialUsage corporation, avatarPermission everyone, authors pixiv Inc.
+2) Engine: three.js r160 (MIT), three.module.min.js + GLTFLoader via importmap from jsdelivr pinned to 0.160.0.
+3) Rejected male candidates: Avatar_Orion.vrm (Polygonal Mind, CC0) not anime style;
+   madjin/vrm-samples vroid/masc_vroid.vrm license Other, redistribution not granted.
+-->
+</body>
+</html>
