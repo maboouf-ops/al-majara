@@ -2553,8 +2553,26 @@ window.MJ_CAT={
   nameIn.placeholder="اسمك في اللعبة..."; nameIn.value=cfg.name||"";
   const ok=btn("flex:0 0 auto;background:linear-gradient(180deg,#f2d089,#d9a94f);color:#20160a;border:0;border-radius:14px;padding:11px 14px","✓ تأكيد الاختيار");
   brow.append(rnd,rst,ok); bottom.append(nameIn,brow);
-  R.append(top,gcol,panel,bottom); document.body.appendChild(R); document.body.classList.add("cron");
-  if(window.__w4cd) window.__w4cd(8.6); if(window.__w4cam) window.__w4cam(0,0.13);
+  /* منصة دائرية مضيئة تحت الشخصية + أزرار لف */
+  let ring=null;
+  try{
+   const T3=window.THREE, root=window.__mqRoot;
+   if(T3&&root){
+    const rg=new T3.Mesh(new T3.RingGeometry(0.55,0.78,44),new T3.MeshBasicMaterial({color:0xffd98a,transparent:true,opacity:0.85,side:T3.DoubleSide}));
+    rg.rotation.x=-Math.PI/2; rg.position.set(root.position.x,0.07,root.position.z); window.__w4env.scene.add(rg);
+    const fl=new T3.Mesh(new T3.CircleGeometry(0.62,40),new T3.MeshBasicMaterial({color:0x6b5320,transparent:true,opacity:0.55}));
+    fl.rotation.x=-Math.PI/2; fl.position.set(root.position.x,0.065,root.position.z); window.__w4env.scene.add(fl);
+    ring=[rg,fl]; window.__crRing=ring;
+   }
+  }catch(e){}
+  const rot=el("div","position:absolute;left:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;pointer-events:auto");
+  [["⟲",-0.7],["⟳",0.7]].forEach(function(p){
+   const b=el("div","width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 20px system-ui;color:#f4e3b8;background:rgba(11,23,39,.85);border:1.5px solid rgba(232,194,122,.55);cursor:pointer",p[0]);
+   b.onclick=function(){ camYaw=(camYaw||0)+p[1]; if(window.__w4cam) window.__w4cam(camYaw,0.13); };
+   rot.appendChild(b);
+  });
+  R.append(top,gcol,panel,bottom,rot); document.body.appendChild(R); document.body.classList.add("cron");
+  if(window.__w4cd) window.__w4cd(12.5); if(window.__w4cam) window.__w4cam(0,0.13);
 
   function paintGender(){
    [["boy",gB],["girl",gG]].forEach(function(p){
@@ -2655,8 +2673,8 @@ window.MJ_CAT={
     body.appendChild(nb);
    }
   }
-  back.onclick=function(){ restore(); document.body.classList.remove("cron"); if(window.__w4cd) window.__w4cd(3.6); R.remove(); };
-  ok.onclick=function(){ cfg.name=(nameIn.value||"").slice(0,24); save(); restore(); document.body.classList.remove("cron"); if(window.__w4cd) window.__w4cd(3.6); R.remove(); };
+  back.onclick=function(){ restore(); document.body.classList.remove("cron"); if(window.__w4cd) window.__w4cd(3.6); camYaw=0; if(window.__w4cam) window.__w4cam(0,0.16); if(window.__crRing){window.__crRing.forEach(function(o){o.parentNode&&o.parentNode.removeChild(o)});window.__crRing=null;} R.remove(); };
+  ok.onclick=function(){ cfg.name=(nameIn.value||"").slice(0,24); save(); restore(); document.body.classList.remove("cron"); if(window.__w4cd) window.__w4cd(3.6); camYaw=0; if(window.__w4cam) window.__w4cam(0,0.16); if(window.__crRing){window.__crRing.forEach(function(o){o.parentNode&&o.parentNode.removeChild(o)});window.__crRing=null;} R.remove(); };
   nameIn.oninput=function(){ cfg.name=nameIn.value.slice(0,24); };
   rnd.onclick=function(){
    const D=CAT[cfg.g]||{}; const cl=(D.clothes||[])[Math.floor(Math.random()*(D.clothes||[]).length)];
