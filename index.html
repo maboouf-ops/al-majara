@@ -2434,6 +2434,20 @@ function applyCfg(c){
    lp.position.set(-0.105,0.66,0);G.add(lp);
    const rp=lp.clone();rp.position.x=0.105;G.add(rp);
   }
+  if(isGirl&&(cfg.hijab==="hijab"||cfg.hijab==="niqab")){
+   const fm=new T.MeshLambertMaterial({color:new T.Color(sc[0],sc[1],sc[2])});
+   const shell=new T.Mesh(new T.SphereGeometry(0.295,22,18),fm);
+   shell.position.set(0,1.57,-0.015);shell.scale.set(1.02,1.06,1.02);G.add(shell);
+   const drape=new T.Mesh(new T.CylinderGeometry(0.20,0.30,0.42,18),fm);
+   drape.position.set(0,1.30,-0.01);G.add(drape);
+   const faceP=new T.Mesh(new T.SphereGeometry(0.20,20,16),parts.skin);
+   faceP.position.set(0,1.575,0.135);faceP.scale.set(0.82,0.95,0.55);G.add(faceP);
+   if(cfg.hijab==="niqab"){
+    const nm=new T.MeshLambertMaterial({color:new T.Color(0.06,0.06,0.08)});
+    const mask=new T.Mesh(new T.SphereGeometry(0.185,20,16),nm);
+    mask.position.set(0,1.52,0.15);mask.scale.set(0.78,0.72,0.5);G.add(mask);
+   }
+  }
   if(isGirl&&cfg.hijab==="khimar"){
    const km=new T.MeshLambertMaterial({color:new T.Color(sc[0]*0.9,sc[1]*0.9,sc[2]*0.9)});
    const hd2=new T.Mesh(new T.SphereGeometry(0.30,20,16),km);hd2.position.set(0,1.55,-0.02);hd2.scale.set(1.02,1.05,1.0);G.add(hd2);
