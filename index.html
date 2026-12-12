@@ -1680,6 +1680,7 @@ setInterval(()=>{
  if(!cur){lblWrap.innerHTML="";return}
  const dsEl=document.getElementById("ds");
  if(dsEl&&!dsEl.hidden){lblWrap.innerHTML="";return}
+ if(document.getElementById("cr2")){lblWrap.innerHTML="";return}
  const r=cv3.getBoundingClientRect();let h="";
  BLDS.map(b=>({b:b,d:Math.hypot(P.x-b.x,P.z-b.z)})).filter(o=>o.d<75).sort((a,c)=>a.d-c.d).slice(0,5).forEach(({b})=>{
   _v.set(b.x,b.h0+b.h*0.85+1.4,b.z).project(camera);
@@ -2368,7 +2369,7 @@ function build(T,scene,P){
  const aL=arm(-1),aR=arm(1),lL=leg(-1),lR=leg(1);
  parts={torso:torso,head:head,neck:neck,aL:aL,aR:aR,lL:lL,lR:lR,skin:skin,skinD:skinD};
  /* ملامح اختيارية + هدوم (بتتبني على حسب اختيار المستخدم) */
- const face=new T.Group();head.add(face);face.position.set(0,-0.02,0.235);
+ const face=new T.Group();head.add(face);face.position.set(0,-0.02,0.252);
  parts.face=face;
  ready=true;window.__mqReady=true;
  applyCfg(window.__mqCfg||{});
@@ -2390,11 +2391,14 @@ function applyCfg(c){
  const isGirl=(cfg.g||"girl")==="girl";
  parts.skin.color.setRGB(skinC[0],skinC[1],skinC[2]);
  parts.skinD.color.setRGB(skinC[0]*0.93,skinC[1]*0.93,skinC[2]*0.93);
+ if(cfg.eyes==null)cfg.eyes=true; if(cfg.mouth==null)cfg.mouth=true; if(cfg.hair==null)cfg.hair=1;
  const hS=cfg.h==null?1:+cfg.h, bS=cfg.build==null?1:+cfg.build, hd=cfg.head==null?1:+cfg.head;
  G.scale.set(bS,hS,bS);
  parts.head.scale.set(1.0*hd,1.04*hd,0.98*hd);
  /* ملامح: عينين وفم */
  clearGroup(parts.face);
+ const wearHijab=(cfg.g==='girl')&&(cfg.hijab==='hijab'||cfg.hijab==='niqab');
+ parts.face.position.set(0,-0.02,wearHijab?0.312:0.252);
  const eyeC=EYEC[Math.min(EYEC.length-1,cfg.eye|0)]||EYEC[0];
  if(cfg.eyes!=null||cfg.mouth!=null){
   const wm=new T.MeshBasicMaterial({color:0xffffff});
@@ -2405,7 +2409,7 @@ function applyCfg(c){
    const i=new T.Mesh(new T.SphereGeometry(0.024,12,10),im);i.position.set(s*0.085,0.02,0.014);i.scale.set(1,1.1,0.5);parts.face.add(i);
    const p=new T.Mesh(new T.SphereGeometry(0.011,10,8),pm);p.position.set(s*0.085,0.02,0.026);parts.face.add(p);
   });
-  if(cfg.mouth!=null){const mo=new T.Mesh(new T.BoxGeometry(0.075,0.014,0.02),new T.MeshBasicMaterial({color:0x9c6a62}));
+  if(cfg.mouth!=null&&!wearHijab){const mo=new T.Mesh(new T.BoxGeometry(0.075,0.014,0.02),new T.MeshBasicMaterial({color:0x9c6a62}));
   mo.position.set(0,-0.105,0.004);parts.face.add(mo);}
  }
  /* شعر */
@@ -2425,7 +2429,7 @@ function applyCfg(c){
   const cm=new T.MeshLambertMaterial({color:new T.Color(sc[0],sc[1],sc[2])});
   const kind=cfg.outfit||"top";
   const body=new T.Mesh(new T.CapsuleGeometry(0.215,0.36,10,20),cm);
-  body.position.set(0,1.10,0);body.scale.set(1.08,1,0.76);G.add(body);
+  body.position.set(0,1.10,0);body.scale.set(1.10,1,0.84);G.add(body);
   if(kind==="dress"||kind==="abaya"){
    const sk=new T.Mesh(new T.CylinderGeometry(0.24,0.42,0.78,20),cm);
    sk.position.set(0,0.55,0);G.add(sk);
@@ -2561,7 +2565,7 @@ window.MJ_CAT={
   gG.onclick=function(){ cfg.g="girl"; save(); paintGender(); paintBody(); };
   gcol.append(gB,gG);
   /* اللوحة */
-  const panel=el("div","position:absolute;left:8px;right:8px;bottom:118px;max-height:32vh;display:flex;flex-direction:column;gap:5px;pointer-events:auto;background:"+PANEL+";border:1px solid rgba(232,194,122,.4);border-radius:16px;padding:6px");
+  const panel=el("div","position:absolute;left:8px;right:8px;bottom:112px;max-height:44vh;display:flex;flex-direction:column;gap:5px;pointer-events:auto;background:"+PANEL+";border:1px solid rgba(232,194,122,.4);border-radius:16px;padding:6px");
   const tabs=el("div","display:flex;gap:4px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);border-radius:12px;padding:4px;flex:0 0 auto");
   const body=el("div","background:transparent;padding:2px;overflow-y:auto;overflow-x:hidden;flex:1 1 auto;min-height:0;-webkit-overflow-scrolling:touch");
   panel.append(tabs,body);
@@ -2593,8 +2597,8 @@ window.MJ_CAT={
   });
   panel.appendChild(rot);
   R.append(top,gcol,panel,bottom); document.body.appendChild(R); document.body.classList.add("cron");
-  if(window.__w4cd) window.__w4cd(6.2); if(window.__w4cam) window.__w4cam(0,0.13);
-  const cvs=[].slice.call(document.querySelectorAll("canvas")).map(function(c){ const o=c.style.transform; c.style.transform="translateY(-16vh)"; return [c,o]; });
+  if(window.__w4cd) window.__w4cd(7.4); if(window.__w4cam) window.__w4cam(0,0.13);
+  const cvs=[].slice.call(document.querySelectorAll("canvas")).map(function(c){ const o=c.style.transform; c.style.transform="translateY(-23vh)"; return [c,o]; });
   const restoreCanvas=function(){ cvs.forEach(function(p){ p[0].style.transform=p[1]||""; }); };
 
   function paintGender(){
@@ -2613,8 +2617,8 @@ window.MJ_CAT={
    });
   }
   function itemCard(it,sel,onPick){
-   const c=el("div","position:relative;border-radius:10px;padding:5px 3px;cursor:pointer;text-align:center;background:rgba(255,255,255,.06);border:2px solid "+(sel?GOLD:"rgba(255,255,255,.14)"),
-    '<div style="height:34px;display:flex;align-items:center;justify-content:center;font-size:20px">'+(it.scout?"🎖️":(it.hijab?"🧕":(it.acc?"🎒":"👕")))+'</div><div style="font:700 8px system-ui;line-height:1.2;opacity:.9">'+it.nm+'</div>'
+   const c=el("div","position:relative;border-radius:10px;padding:3px 3px;cursor:pointer;text-align:center;background:rgba(255,255,255,.06);border:2px solid "+(sel?GOLD:"rgba(255,255,255,.14)"),
+    '<div style="height:26px;display:flex;align-items:center;justify-content:center;font-size:18px">'+(it.scout?"🎖️":(it.hijab?"🧕":(it.acc?"🎒":"👕")))+'</div><div style="font:700 8px system-ui;line-height:1.2;opacity:.9">'+it.nm+'</div>'
     +(sel?'<div style="position:absolute;top:2px;left:3px;color:'+GOLD+';font:900 12px system-ui">✓</div>':''));
    c.onclick=onPick; return c;
   }
@@ -2742,7 +2746,28 @@ window.MJ_CAT={
   hd.hidden=true;
   const btn=document.createElement("div"); btn.id="w4menu"; btn.setAttribute("role","button"); btn.setAttribute("aria-label","القائمة"); btn.textContent="⋮";
   document.body.appendChild(btn);
-  btn.onclick=function(e){ e.stopPropagation(); hd.hidden=!hd.hidden; };
+  /* زرار إغلاق جوه اللوحة */
+  const x=document.createElement("div"); x.id="w4menux";
+  x.style.cssText="position:absolute;top:6px;left:6px;width:34px;height:34px;border-radius:10px;border:1px solid rgba(232,194,122,.5);background:rgba(255,255,255,.08);color:#f4e3b8;font:900 17px/1 system-ui;display:flex;align-items:center;justify-content:center;cursor:pointer";
+  x.textContent="✕"; x.setAttribute("role","button"); x.setAttribute("aria-label","إغلاق القائمة");
+  hd.style.position="relative"; hd.appendChild(x);
+  function setOpen(v){
+   const was=!hd.hidden; hd.hidden=!v;
+   if(v&&!was){ try{ history.pushState({mjMenu:1},""); }catch(e){} }
+   else if(!v&&was){ if(history.state&&history.state.mjMenu){ try{ history.back(); }catch(e){} } }
+  }
+  x.onclick=function(e){ e.stopPropagation(); hd.hidden=true; if(history.state&&history.state.mjMenu){ try{history.back()}catch(err){} } };
+  btn.onclick=function(e){ e.stopPropagation(); setOpen(hd.hidden); };
+  /* ضغط بره يقفل */
+  document.addEventListener("pointerdown",function(e){
+   if(hd.hidden)return;
+   if(e.target===btn||btn.contains(e.target))return;
+   if(hd.contains(e.target))return;
+   hd.hidden=true; if(history.state&&history.state.mjMenu){ try{history.back()}catch(err){} }
+  },true);
+  /* زرار الرجوع بتاع الموبايل يقفل */
+  addEventListener("popstate",function(){ hd.hidden=true; });
+  window.__w4menuSet=setOpen;
   if(top){ top.textContent="🗺 منظر علوي"; hd.appendChild(top); }
   const zin=document.getElementById("w4zin"), zout=document.getElementById("w4zout");
   if(zin&&zout){
