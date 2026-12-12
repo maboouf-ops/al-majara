@@ -2695,7 +2695,7 @@ const css=document.createElement("style");
 css.textContent=
 "#mjmap{position:fixed;inset:0;z-index:2147483000;background:linear-gradient(180deg,#0b1727,#122b45);display:none;flex-direction:column;direction:rtl;color:#fff;font:600 13px system-ui}"
 +"#mjmap.on{display:flex!important}"
-+"body.mapon #w4joy,body.mapon #w4enter,body.mapon #w4exit,body.mapon #w4menu,body.mapon #hd,body.mapon #w4lbl,body.mapon #w4z{display:none}"
++"body.mapon #w4joy,body.mapon #w4enter,body.mapon #w4exit,body.mapon #w4menu,body.mapon #hd,body.mapon #w4lbl,body.mapon #w4z,body.mapon #w4tip,body.mapon #navdot}"
 +"#mjmap .mh{display:flex;align-items:center;gap:8px;padding:10px 12px;background:rgba(6,14,24,.85);border-bottom:1px solid rgba(232,194,122,.35)}"
 +"#mjmap .mh b{flex:1;text-align:center;font:800 15px system-ui;color:#f4e3b8}"
 +"#mjmap .mh button{background:rgba(255,255,255,.08);border:1px solid rgba(232,194,122,.5);color:#f4e3b8;border-radius:10px;padding:7px 11px;font:800 13px system-ui;cursor:pointer}"
@@ -2753,7 +2753,7 @@ if(b.t==="adm"||b.w>=11){
 const dl=Math.hypot(b.x,b.z)||1,ox=b.x/dl,oz=b.z/dl;
 LAB.push({n:b.n,x:px(b.x+ox*(b.w*0.9+16)),y:pz(b.z+oz*(b.d*0.9+16)),by:pz(b.z)});}
 });
-const mx=px(P.x),my=pz(P.z),taken=[{x:mx-26,y:my-16,w:52,h:34}];
+const mx=px(P.x),my=pz(P.z),taken=[{x:mx,y:my+7,w:72,h:62}];
 x.font="700 "+Math.max(8,9+zoom*2)+"px system-ui";x.textAlign="center";
 LAB.forEach(function(L){
 const w=x.measureText(L.n).width+6,h=13;
