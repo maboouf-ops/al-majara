@@ -2751,22 +2751,33 @@ window.MJ_CAT={
   x.style.cssText="position:absolute;top:6px;left:6px;width:34px;height:34px;border-radius:10px;border:1px solid rgba(232,194,122,.5);background:rgba(255,255,255,.08);color:#f4e3b8;font:900 17px/1 system-ui;display:flex;align-items:center;justify-content:center;cursor:pointer";
   x.textContent="✕"; x.setAttribute("role","button"); x.setAttribute("aria-label","إغلاق القائمة");
   hd.style.position="relative"; hd.appendChild(x);
-  function setOpen(v){
-   const was=!hd.hidden; hd.hidden=!v;
-   if(v&&!was){ try{ history.pushState({mjMenu:1},""); }catch(e){} }
-   else if(!v&&was){ if(history.state&&history.state.mjMenu){ try{ history.back(); }catch(e){} } }
+  const scrim=document.createElement("div"); scrim.id="w4scrim";
+  scrim.style.cssText="position:fixed;inset:0;z-index:9995;background:rgba(3,9,18,.28);display:none";
+  document.body.appendChild(scrim);
+  scrim.onclick=function(){ closeMenu(true); };
+  function closeMenu(hist){
+   const was=!hd.hidden;
+   hd.hidden=true; btn.style.display="flex"; if(scrim)scrim.style.display="none";
+   if(hist&&was&&history.state&&history.state.mjMenu){ try{ history.back(); }catch(e){} }
   }
-  x.onclick=function(e){ e.stopPropagation(); hd.hidden=true; if(history.state&&history.state.mjMenu){ try{history.back()}catch(err){} } };
+  function setOpen(v){
+   const was=!hd.hidden;
+   if(v===was)return;
+   if(v){ hd.hidden=false; btn.style.display="none"; if(scrim)scrim.style.display="block"; try{ history.pushState({mjMenu:1},""); }catch(e){} }
+   else closeMenu(true);
+  }
+  window.__w4menuClose=function(){ closeMenu(true); };
+  x.onclick=function(e){ e.stopPropagation(); closeMenu(true); };
   btn.onclick=function(e){ e.stopPropagation(); setOpen(hd.hidden); };
   /* ضغط بره يقفل */
   document.addEventListener("pointerdown",function(e){
    if(hd.hidden)return;
    if(e.target===btn||btn.contains(e.target))return;
    if(hd.contains(e.target))return;
-   hd.hidden=true; if(history.state&&history.state.mjMenu){ try{history.back()}catch(err){} }
+   closeMenu(true);
   },true);
   /* زرار الرجوع بتاع الموبايل يقفل */
-  addEventListener("popstate",function(){ hd.hidden=true; });
+  addEventListener("popstate",function(){ closeMenu(false); });
   window.__w4menuSet=setOpen;
   if(top){ top.textContent="🗺 منظر علوي"; hd.appendChild(top); }
   const zin=document.getElementById("w4zin"), zout=document.getElementById("w4zout");
