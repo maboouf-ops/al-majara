@@ -2065,6 +2065,7 @@ staleCheck();
   });
  }
  function open(){
+  if(window.__openLook2 && !document.getElementById("cr2")){ window.__openLook2(); return; }
   if(document.getElementById("looksheet")) return;
   let c=load();
   if(!c){ genderStep(Object.assign({},DEF)); } else creator(c);
@@ -2436,6 +2437,16 @@ function applyCfg(c){
    const dr=new T.Mesh(new T.CylinderGeometry(0.26,0.5,0.95,20),km);dr.position.set(0,1.0,0);G.add(dr);
   }
  }
+ /* إكسسوارات */
+ if(cfg.acc){
+  const am=new T.MeshLambertMaterial({color:new T.Color(0.16,0.18,0.22)});
+  if(cfg.acc==="cap"){const c1=new T.Mesh(new T.SphereGeometry(0.275,18,14,0,Math.PI*2,0,Math.PI*0.5),am);c1.position.set(0,0.10,0);parts.head.add(c1);
+   const br=new T.Mesh(new T.BoxGeometry(0.30,0.03,0.16),am);br.position.set(0,0.11,0.26);parts.head.add(br);}
+  if(cfg.acc==="scarf"){const sc2=new T.Mesh(new T.CylinderGeometry(0.115,0.13,0.09,16),new T.MeshLambertMaterial({color:new T.Color(0.62,0.14,0.16)}));sc2.position.set(0,1.32,0);G.add(sc2);
+   const tri=new T.Mesh(new T.ConeGeometry(0.13,0.22,3),new T.MeshLambertMaterial({color:new T.Color(0.62,0.14,0.16)}));tri.position.set(0,1.20,0.16);tri.rotation.x=Math.PI;G.add(tri);}
+  if(cfg.acc==="bag"){const bp=new T.Mesh(new T.BoxGeometry(0.34,0.40,0.18),new T.MeshLambertMaterial({color:new T.Color(0.20,0.26,0.40)}));bp.position.set(0,1.12,-0.24);G.add(bp);}
+  if(cfg.acc==="watch"){const wt=new T.Mesh(new T.CylinderGeometry(0.05,0.05,0.03,12),new T.MeshLambertMaterial({color:new T.Color(0.85,0.70,0.30)}));wt.position.set(0.20,-0.42,0);wt.rotation.z=Math.PI/2;G.add(wt);}
+ }
  window.__mqParts=parts;
 }
 window.__applyAvatarCfg=applyCfg;
@@ -2459,6 +2470,207 @@ function start(){
  try{build(T,scene,P);tick()}catch(e){window.__mqErr=String(e&&e.message||e)}
 }
 start();
+})();
+
+/* ===== كتالوج اللبس — بيانات بس، أي حد يقدر يضيف قطعة من غير ما يلمس الكود ===== */
+window.MJ_CAT={
+ swatches:[{nm:"كحلي",hex:"#1f3a63"},{nm:"بيج",hex:"#d9c7a8"},{nm:"زيتي",hex:"#4d5b34"},{nm:"نبيتي",hex:"#6d2b33"},{nm:"أسود",hex:"#16181c"}],
+ boy:{clothes:[
+  {id:"scout_b",nm:"زي كشفي",outfit:"top",shirt:2,acc:"scarf",scout:1},
+  {id:"coat_red",nm:"بالطو أحمر",outfit:"top",shirt:3},
+  {id:"coat_blue",nm:"بالطو سماوي",outfit:"top",shirt:0},
+  {id:"hoodie_p",nm:"هودي بنفسجي",outfit:"top",shirt:4},
+  {id:"tee_w",nm:"تيشيرت أبيض",outfit:"top",shirt:1}
+ ],acc:[
+  {id:"scarf",nm:"لَفة كشفية",acc:"scarf"},{id:"cap",nm:"كاب",acc:"cap"},
+  {id:"bag",nm:"شنطة ظهر",acc:"bag"},{id:"watch",nm:"ساعة",acc:"watch"}
+ ]},
+ girl:{clothes:[
+  {id:"scout_g",nm:"زي كشفي",outfit:"dress",shirt:2,acc:"scarf",scout:1},
+  {id:"coat_red",nm:"بالطو أحمر",outfit:"top",shirt:3},
+  {id:"coat_blue",nm:"بالطو سماوي",outfit:"top",shirt:0},
+  {id:"abaya",nm:"عباية",outfit:"abaya",shirt:4},
+  {id:"hoodie_p",nm:"هودي بنفسجي",outfit:"top",shirt:4}
+ ],hijab:[
+  {id:"hijab_navy",nm:"حجاب كحلي",hijab:"hijab",shirt:0},
+  {id:"hijab_beige",nm:"حجاب بيج",hijab:"hijab",shirt:1},
+  {id:"niqab",nm:"نقاب",hijab:"niqab",shirt:4},
+  {id:"hijab_purple",nm:"حجاب بنفسجي",hijab:"hijab",shirt:4},
+  {id:"hijab_white",nm:"حجاب أبيض",hijab:"hijab",shirt:1},
+  {id:"khimar",nm:"خمار",hijab:"khimar",shirt:0}
+ ],acc:[
+  {id:"scarf",nm:"لَفة كشفية",acc:"scarf"},{id:"cap",nm:"كاب",acc:"cap"},
+  {id:"bag",nm:"شنطة ظهر",acc:"bag"},{id:"watch",nm:"ساعة",acc:"watch"}
+ ]}
+};
+
+/* ===== شاشة إنشاء الشخصية (شكل الموكاب) — بتقرا الكتالوج من MJ_CAT ===== */
+(function(){
+ const CAT=window.MJ_CAT||{boy:{clothes:[],acc:[]},girl:{clothes:[],hijab:[],acc:[]},swatches:[]};
+ const SK=[[0.97,0.86,0.74],[0.91,0.75,0.60],[0.80,0.60,0.42],[0.66,0.45,0.28],[0.46,0.30,0.19]];
+ const HAIR=[[0.10,0.09,0.08],[0.29,0.18,0.11],[0.54,0.35,0.17],[0.85,0.72,0.45],[0.66,0.24,0.18]];
+ const EYE=[[0.24,0.16,0.10],[0.18,0.32,0.55],[0.20,0.45,0.30],[0.45,0.28,0.50]];
+ const rgb=c=>"rgb("+c.map(v=>Math.round(Math.min(1,Math.max(0,v))*255)).join(",")+")";
+ const DEF={g:"boy",name:"",h:1,build:1,head:1,skin:1,shirt:2,outfit:"top"};
+ let cfg=null,tab="clothes";
+ function uid(){ try{ return (window.cur&&(window.cur.id||window.cur.ph))||"guest"; }catch(e){ return "guest"; } }
+ function key(){ return "mj-av-"+uid(); }
+ function load(){ try{ const s=localStorage.getItem(key()); if(s) return Object.assign({},DEF,JSON.parse(s)); }catch(e){} return Object.assign({},DEF); }
+ function save(){ try{ localStorage.setItem(key(),JSON.stringify(cfg)); }catch(e){} window.__avatarCfg=cfg; if(window.__applyAvatarCfg) window.__applyAvatarCfg(cfg); }
+ function el(t,css,html){ const d=document.createElement(t); if(css)d.style.cssText=css; if(html!=null)d.innerHTML=html; return d; }
+ const GOLD="#e8c27a", PANEL="rgba(11,23,39,.92)";
+ function btn(css,txt){ return el("button","cursor:pointer;font:700 13px system-ui;color:#fff;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);border-radius:12px;padding:9px 12px;"+css,txt); }
+
+ function open(){
+  if(document.getElementById("cr2")) return;
+  cfg=load(); window.__creatorOpened=1;
+  const R=el("div","position:fixed;inset:0;z-index:99998;pointer-events:none;font:600 13px/1.5 system-ui;direction:rtl;color:#fff");R.id="cr2";
+  /* الشريط العلوي */
+  const top=el("div","position:absolute;top:0;left:0;right:0;padding:10px 12px;display:flex;align-items:center;gap:10px;pointer-events:auto");
+  const back=btn("padding:8px 14px;border-radius:20px;background:rgba(11,23,39,.75)","→ عودة");
+  const ttl=el("div","flex:1;text-align:center;background:linear-gradient(180deg,rgba(11,23,39,.92),rgba(11,23,39,.55));border:1px solid rgba(232,194,122,.45);border-radius:12px;padding:6px 10px",
+   '<div style="font:800 16px system-ui;color:#f4e3b8">إنشاء شخصيتك</div><div style="font:600 10px system-ui;opacity:.75">كن جزءاً من مجموعة المجرة الكشفية</div>');
+  const lgo=el("div","font:800 11px system-ui;text-align:center;color:"+GOLD,'★<div style="font-size:9px">AL MAJARA</div>');
+  top.append(back,ttl,lgo);
+  /* عمود النوع */
+  const gcol=el("div","position:absolute;top:84px;left:10px;display:flex;flex-direction:column;gap:10px;pointer-events:auto");
+  const gB=el("div","width:62px;height:62px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 12px system-ui;cursor:pointer;background:"+PANEL,'<div style="font-size:22px">👦</div>ولد');
+  const gG=el("div","width:62px;height:62px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 12px system-ui;cursor:pointer;background:"+PANEL,'<div style="font-size:22px">👧</div>بنت');
+  gcol.append(gB,gG);
+  /* اللوحة */
+  const panel=el("div","position:absolute;top:80px;right:8px;width:min(56%,218px);max-height:47vh;display:flex;flex-direction:column;gap:6px;pointer-events:auto");
+  const tabs=el("div","display:flex;gap:4px;background:"+PANEL+";border:1px solid rgba(232,194,122,.35);border-radius:12px;padding:4px");
+  const body=el("div","background:"+PANEL+";border:1px solid rgba(232,194,122,.35);border-radius:14px;padding:8px;overflow:auto");
+  panel.append(tabs,body);
+  /* الشريط السفلي */
+  const bottom=el("div","position:absolute;bottom:0;left:0;right:0;padding:8px 10px 12px;display:flex;flex-direction:column;gap:6px;background:linear-gradient(0deg,rgba(6,14,24,.97),rgba(6,14,24,.6));pointer-events:auto");
+  const brow=el("div","display:flex;gap:6px;align-items:center");
+  const rnd=btn("flex:0 0 auto","🎲 عشوائي"), rst=btn("flex:0 0 auto","⟲ إعادة تعيين");
+  const nameIn=el("input","width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font:700 13px system-ui;text-align:center");
+  nameIn.placeholder="اسمك في اللعبة..."; nameIn.value=cfg.name||"";
+  const ok=btn("flex:0 0 auto;background:linear-gradient(180deg,#f2d089,#d9a94f);color:#20160a;border:0;border-radius:14px;padding:11px 14px","✓ تأكيد الاختيار");
+  brow.append(rnd,rst,ok); bottom.append(nameIn,brow);
+  R.append(top,gcol,panel,bottom); document.body.appendChild(R);
+
+  function paintGender(){
+   [["boy",gB],["girl",gG]].forEach(function(p){
+    p[1].style.border="2px solid "+(cfg.g===p[0]?GOLD:"rgba(255,255,255,.16)");
+    p[1].style.boxShadow=cfg.g===p[0]?"0 0 12px rgba(232,194,122,.55)":"none";
+   });
+  }
+  function paintTabs(){
+   tabs.innerHTML="";
+   [["clothes","👕","الملابس"],["look","🙂","المظهر"],["acc","👓","الإكسسوارات"],["more","★","تفاصيل إضافية"]].forEach(function(t){
+    const b=el("div","flex:1;text-align:center;padding:6px 2px;border-radius:9px;cursor:pointer;font:800 9px system-ui;background:"+(tab===t[0]?"rgba(232,194,122,.22)":"transparent")+";color:"+(tab===t[0]?GOLD:"#ffffffbb"),
+     '<div style="font-size:16px">'+t[1]+'</div>'+t[2]);
+    b.onclick=function(){ tab=t[0]; paintTabs(); paintBody(); };
+    tabs.appendChild(b);
+   });
+  }
+  function itemCard(it,sel,onPick){
+   const c=el("div","position:relative;border-radius:10px;padding:5px 3px;cursor:pointer;text-align:center;background:rgba(255,255,255,.06);border:2px solid "+(sel?GOLD:"rgba(255,255,255,.14)"),
+    '<div style="height:34px;display:flex;align-items:center;justify-content:center;font-size:20px">'+(it.scout?"🎖️":(it.hijab?"🧕":(it.acc?"🎒":"👕")))+'</div><div style="font:700 8px system-ui;line-height:1.2;opacity:.9">'+it.nm+'</div>'
+    +(sel?'<div style="position:absolute;top:2px;left:3px;color:'+GOLD+';font:900 12px system-ui">✓</div>':''));
+   c.onclick=onPick; return c;
+  }
+  function grid(list,cur,onPick){
+   const g=el("div","display:grid;grid-template-columns:repeat(3,1fr);gap:5px");
+   list.forEach(function(it){ g.appendChild(itemCard(it,cur===it.id,function(){ onPick(it); })); });
+   return g;
+  }
+  function swatchRow(label,arr,cur,onPick){
+   const w=el("div","margin-top:8px");
+   w.appendChild(el("div","font:800 9px system-ui;color:"+GOLD+";margin-bottom:4px",label));
+   const row=el("div","display:flex;gap:6px;flex-wrap:wrap");
+   arr.forEach(function(c,j){
+    const b=el("div","width:24px;height:24px;border-radius:50%;cursor:pointer;border:2px solid "+(cur===j?GOLD:"rgba(255,255,255,.2)")+";background:"+rgb(c));
+    b.onclick=function(){ onPick(j); }; row.appendChild(b);
+   });
+   w.appendChild(row); return w;
+  }
+  function paintBody(){
+   body.innerHTML="";
+   const side=cfg.g==="girl"?"girl":"boy", D=CAT[side]||{};
+   if(tab==="clothes"){
+    const sw=el("div","display:flex;gap:5px;justify-content:center;margin-bottom:7px");
+    [["boy","للأولاد"],["girl","للبنات"]].forEach(function(p){
+     const b=el("div","padding:5px 14px;border-radius:12px;cursor:pointer;font:800 11px system-ui;background:"+(cfg.g===p[0]?"rgba(232,194,122,.25)":"rgba(255,255,255,.06)")+";border:1px solid "+(cfg.g===p[0]?GOLD:"rgba(255,255,255,.15)")+";color:"+(cfg.g===p[0]?GOLD:"#ffffffaa"),p[1]);
+     b.onclick=function(){ cfg.g=p[0]; paintGender(); paintBody(); save(); }; sw.appendChild(b);
+    });
+    body.appendChild(sw);
+    body.appendChild(grid(D.clothes||[],cfg.clothId,function(it){
+     cfg.clothId=it.id; Object.assign(cfg,{cloth:true,outfit:it.outfit,shirt:it.shirt});
+     if(it.acc){cfg.acc=it.acc;} save(); paintBody();
+    }));
+    if(cfg.g==="girl"&&(D.hijab||[]).length){
+     body.appendChild(el("div","font:800 9px system-ui;color:"+GOLD+";margin:8px 0 4px","غطاء الرأس"));
+     body.appendChild(grid(D.hijab,cfg.hijabId,function(it){
+      cfg.hijabId=it.id; cfg.hijab=it.hijab; cfg.shirt=it.shirt; save(); paintBody();
+     }));
+    }
+    body.appendChild(el("div","font:800 9px system-ui;color:"+GOLD+";margin:8px 0 4px","ألوان الملابس"));
+    const cs=el("div","display:flex;gap:6px;flex-wrap:wrap");
+    (CAT.swatches||[]).forEach(function(s){
+     const b=el("div","width:24px;height:24px;border-radius:50%;cursor:pointer;border:2px solid "+(cfg.shirtHex===s.hex?GOLD:"rgba(255,255,255,.25)")+";background:"+s.hex);
+     b.title=s.nm; b.onclick=function(){ const hex=s.hex; cfg.shirtHex=hex; cfg.cloth=true; if(window.__setShirtHex) window.__setShirtHex(hex); save(); };
+     cs.appendChild(b);
+    });
+    body.appendChild(el("div","font:800 9px system-ui;color:"+GOLD+";margin:8px 0 4px","الإكسسوارات"));
+    body.appendChild(grid(D.acc||[],cfg.acc,function(it){ cfg.acc=(cfg.acc===it.acc?null:it.acc); save(); paintBody(); }));
+   } else if(tab==="look"){
+    body.appendChild(swatchRow("لون البشرة",SK,cfg.skin,function(j){ cfg.skin=j; save(); paintBody(); }));
+    body.appendChild(swatchRow("لون الشعر",HAIR,cfg.hair,function(j){ cfg.hair=j; cfg.hairOn=true; save(); paintBody(); }));
+    body.appendChild(swatchRow("لون العين",EYE,cfg.eye,function(j){ cfg.eye=j; cfg.eyes=true; save(); paintBody(); }));
+    [["الطول","h",0.85,1.18],["الجسم","build",0.82,1.3],["حجم الراس","head",0.85,1.2]].forEach(function(r){
+     const w=el("div","margin-top:7px");
+     w.appendChild(el("div","font:800 9px system-ui;color:"+GOLD,r[0]));
+     const i=el("input","width:100%;accent-color:"+GOLD); i.type="range"; i.min=r[2]; i.max=r[3]; i.step=0.01; i.value=cfg[r[1]]==null?1:cfg[r[1]];
+     i.oninput=function(){ cfg[r[1]]=parseFloat(i.value); save(); };
+     w.appendChild(i); body.appendChild(w);
+    });
+   } else if(tab==="acc"){
+    body.appendChild(el("div","font:800 9px system-ui;color:"+GOLD+";margin-bottom:5px","إكسسوارات"));
+    body.appendChild(grid(D.acc||[],cfg.acc,function(it){ cfg.acc=(cfg.acc===it.acc?null:it.acc); save(); paintBody(); }));
+    body.appendChild(el("div","font:800 9px system-ui;color:"+GOLD+";margin:8px 0 4px","الوجه"));
+    const f=el("div","display:flex;gap:6px");
+    [["عيون",function(){ cfg.eyes=!cfg.eyes; save(); paintBody(); },cfg.eyes],["فم",function(){ cfg.mouth=!cfg.mouth; save(); paintBody(); },cfg.mouth]].forEach(function(p){
+     const b=el("div","flex:1;text-align:center;padding:7px;border-radius:10px;cursor:pointer;font:800 10px system-ui;background:rgba(255,255,255,.06);border:1px solid "+(p[2]?GOLD:"rgba(255,255,255,.16)"),p[0]);
+     b.onclick=p[1]; f.appendChild(b);
+    });
+    body.appendChild(f);
+   } else {
+    body.appendChild(el("div","font:800 9px system-ui;color:"+GOLD+";margin-bottom:5px","الشعر"));
+    const f=el("div","display:flex;gap:6px");
+    [["شعر قصير","short"],["شعر طويل","long"]].forEach(function(p){
+     const b=el("div","flex:1;text-align:center;padding:7px;border-radius:10px;cursor:pointer;font:800 10px system-ui;background:rgba(255,255,255,.06);border:1px solid "+(cfg.hairStyle===p[1]?GOLD:"rgba(255,255,255,.16)"),p[0]);
+     b.onclick=function(){ cfg.hairStyle=p[1]; cfg.hairOn=true; if(cfg.hair==null)cfg.hair=1; save(); paintBody(); }; f.appendChild(b);
+    });
+    body.appendChild(f);
+    const nb=el("div","margin-top:8px;font:700 9px system-ui;opacity:.6","لوحات المجموعة والشارات بتيجي بعد كده من المتجر.");
+    body.appendChild(nb);
+   }
+  }
+  back.onclick=function(){ restore(); R.remove(); };
+  ok.onclick=function(){ cfg.name=(nameIn.value||"").slice(0,24); save(); restore(); R.remove(); };
+  nameIn.oninput=function(){ cfg.name=nameIn.value.slice(0,24); };
+  rnd.onclick=function(){
+   const D=CAT[cfg.g]||{}; const cl=(D.clothes||[])[Math.floor(Math.random()*(D.clothes||[]).length)];
+   if(cl){ cfg.clothId=cl.id; cfg.outfit=cl.outfit; cfg.shirt=cl.shirt; cfg.cloth=true; }
+   if((D.hijab||[]).length&&Math.random()>0.5){ const hj=D.hijab[Math.floor(Math.random()*D.hijab.length)]; cfg.hijabId=hj.id; cfg.hijab=hj.hijab; }
+   cfg.skin=Math.floor(Math.random()*SK.length); cfg.hair=Math.floor(Math.random()*HAIR.length); cfg.eye=Math.floor(Math.random()*EYE.length);
+   cfg.eyes=true; cfg.mouth=true; save(); paintBody();
+  };
+  rst.onclick=function(){ cfg=Object.assign({},DEF,{name:cfg.name}); save(); paintGender(); paintBody(); };
+  const hidden=[];
+  document.querySelectorAll("button,div").forEach(function(e){
+   const t=(e.textContent||"").trim();
+   if(t==="منظر علوي"||(e.className&&String(e.className).indexOf("joy")>=0)){ if(e.offsetParent){ e.style.display="none"; hidden.push(e); } }
+  });
+  const restore=function(){ hidden.forEach(function(e){ e.style.display=""; }); };
+  paintGender(); paintTabs(); paintBody(); save();
+ }
+ window.__openLook2=open;
+ window.__openLook=open;
 })();
 
 let sid=null;try{sid=localStorage.getItem(KEY+"-s")}catch(e){}
