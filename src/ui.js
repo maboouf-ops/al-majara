@@ -127,7 +127,7 @@ return `<div class="foot"><div class="soc">${soc}</div>
 <div class="soc">
 <a class="btn sm" href="tel:01551014997">📞 ${TT("الإدارة","Admin")} · <span dir="ltr">01551014997</span></a>
 <a class="btn sm" href="tel:01099951392">📞 ${TT("قائدة ريم (المشرف العام)","Reem (Supervisor)")} · <span dir="ltr">01099951392</span></a>
-<a class="btn sm" href="tel:01095898593">📞 ${TT("قائد محمد أبو عوف (القائد العام)","Mohamed (Leader)")} · <span dir="ltr">01095898593</span></a>
+<a class="btn sm" href="tel:+12025550143">📞 ${TT("قائد محمد أبو عوف (القائد العام)","Mohamed (Leader)")} · <span dir="ltr">12025550143</span></a>
 </div>
 <div class="ctr"><small><b>${GNAME}</b> · Al Majara Scout Group<br>${TT("مركز التنمية الشبابية (نادي الطور) – طور سيناء – جنوب سيناء","El Tor Youth Development Center – El Tor, South Sinai")}</small></div></div>`;
 }
@@ -247,7 +247,7 @@ if(!S.txt)S.txt={};
 save();
 const TXT_DEF={title:"مجموعة المجرة الكشفية والإرشادية",sub:"Al Majara Scout Group",
 addr:"مركز التنمية الشبابية (نادي الطور) – طور سيناء – جنوب سيناء",
-ph1:"01551014997",ph2:"01099951392",ph3:"01095898593",
+ph1:"01551014997",ph2:"01099951392",ph3:"12025550143",
 fb:"https://www.facebook.com/share/19et5Cf9Xe/",ig:"https://www.instagram.com/almajrah.scout",
 tt:"https://www.tiktok.com/@almajara.scuot",wa:"https://whatsapp.com/channel/0029VamABW5B4hdS8VdXiu2a",
 welcome:"أهلاً بيك في مجموعة المجرة الكشفية والإرشادية"};
