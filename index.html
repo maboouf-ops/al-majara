@@ -2239,7 +2239,8 @@ function build(T,scene,P){
   return {g:g,kn:kn};
  }
  const aL=arm(-1),aR=arm(1),lL=leg(-1),lR=leg(1);
- parts={torso:torso,head:head,neck:neck,aL:aL,aR:aR,lL:lL,lR:lR,skin:skin,skinD:skinD,sh:sh,chest:chest,waist:waist,hips:hips};
+ const clothG=new T.Group();G.add(clothG);
+ parts={torso:torso,head:head,neck:neck,aL:aL,aR:aR,lL:lL,lR:lR,skin:skin,skinD:skinD,sh:sh,chest:chest,waist:waist,hips:hips,clothG:clothG};
  const face=new T.Group();head.add(face);face.position.set(0,-0.02,0.252);
  parts.face=face;
  ready=true;window.__mqReady=true;
@@ -2314,51 +2315,52 @@ function applyCfg(c){
  if(cfg.cloth!==false&&cfg.shirt!=null){
   let sc=SHIRTC[Math.min(SHIRTC.length-1,cfg.shirt|0)]||SHIRTC[0];
   if(cfg.shirtHex&&/^#[0-9a-f]{6}$/i.test(cfg.shirtHex)){ const hx=cfg.shirtHex.slice(1); sc=[parseInt(hx.slice(0,2),16)/255,parseInt(hx.slice(2,4),16)/255,parseInt(hx.slice(4,6),16)/255]; }
-  const cm=new T.MeshLambertMaterial({color:new T.Color(sc[0],sc[1],sc[2])});
+  const CG=parts.clothG; clearGroup(CG);
+ const cm=new T.MeshLambertMaterial({color:new T.Color(sc[0],sc[1],sc[2])});
   const kind=cfg.outfit||"top";
   if(isGirl){
    const body=torsoShape(cm,[[0.246,0.80],[0.226,0.97],[0.196,1.07],[0.184,1.15],[0.202,1.25],[0.196,1.30],[0.140,1.345],[0.098,1.358]],0.86);
    [-1,1].forEach(function(sd){
     const sl=new T.Mesh(new T.CylinderGeometry(0.105,0.092,0.20,16),cm);
-    sl.position.set(sd*0.205,1.16,0);G.add(sl);
+    sl.position.set(sd*0.205,1.16,0);CG.add(sl);
    });
    const long=(kind==="dress"||kind==="abaya");
    const sk=new T.Mesh(new T.CylinderGeometry(0.225,long?0.40:0.36,long?0.96:0.86,24),cm);
-   sk.position.set(0,long?0.50:0.52,0);G.add(sk);
+   sk.position.set(0,long?0.50:0.52,0);CG.add(sk);
   }else{
    const body=torsoShape(cm,[[0.258,0.80],[0.242,0.97],[0.216,1.07],[0.206,1.15],[0.224,1.25],[0.216,1.30],[0.152,1.345],[0.104,1.358]],0.90);
    [-1,1].forEach(function(sd){
     const sl=new T.Mesh(new T.CylinderGeometry(0.112,0.098,0.21,16),cm);
-    sl.position.set(sd*0.210,1.15,0);G.add(sl);
+    sl.position.set(sd*0.210,1.15,0);CG.add(sl);
    });
    const trouMat=new T.MeshLambertMaterial({color:new T.Color(0.22,0.26,0.36)});
    const pelvis=new T.Mesh(new T.CylinderGeometry(0.205,0.150,0.20,20),trouMat);
-   pelvis.position.set(0,0.86,0);pelvis.scale.z=0.86;G.add(pelvis);
+   pelvis.position.set(0,0.86,0);pelvis.scale.z=0.86;CG.add(pelvis);
    const lp=new T.Mesh(new T.CylinderGeometry(0.112,0.098,0.46,16),trouMat);
-   lp.position.set(-0.098,0.62,0);G.add(lp);
-   const rp=lp.clone();rp.position.x=0.098;G.add(rp);
+   lp.position.set(-0.098,0.62,0);CG.add(lp);
+   const rp=lp.clone();rp.position.x=0.098;CG.add(rp);
   }
   if(isGirl&&(cfg.hijab==="hijab"||cfg.hijab==="niqab")){
    const fm=new T.MeshLambertMaterial({color:new T.Color(sc[0],sc[1],sc[2])});
    const shell=new T.Mesh(new T.SphereGeometry(0.288,28,22),fm);
-   shell.position.set(0,1.57,-0.02);shell.scale.set(1.03,1.07,1.03);G.add(shell);
+   shell.position.set(0,1.57,-0.02);shell.scale.set(1.03,1.07,1.03);CG.add(shell);
    const drape=new T.Mesh(new T.CylinderGeometry(0.20,0.32,0.42,20),fm);
-   drape.position.set(0,1.30,-0.02);G.add(drape);
+   drape.position.set(0,1.30,-0.02);CG.add(drape);
    const faceP=new T.Mesh(new T.SphereGeometry(0.20,22,18),parts.skin);
-   faceP.position.set(0,1.585,0.205);faceP.scale.set(0.70,0.80,0.52);G.add(faceP);
+   faceP.position.set(0,1.585,0.205);faceP.scale.set(0.70,0.80,0.52);CG.add(faceP);
    if(cfg.hijab==="niqab"){
     const nm=new T.MeshLambertMaterial({color:new T.Color(0.06,0.06,0.09)});
     const mask=new T.Mesh(new T.SphereGeometry(0.20,22,18),nm);
-    mask.position.set(0,1.515,0.215);mask.scale.set(0.70,0.46,0.52);G.add(mask);
+    mask.position.set(0,1.515,0.215);mask.scale.set(0.70,0.46,0.52);CG.add(mask);
     const eye=new T.MeshLambertMaterial({color:new T.Color(0.06,0.06,0.09)});
     const band=new T.Mesh(new T.BoxGeometry(0.20,0.035,0.02),eye);
-    band.position.set(0,1.585,0.315);G.add(band);
+    band.position.set(0,1.585,0.315);CG.add(band);
    }
   }
   if(isGirl&&cfg.hijab==="khimar"){
    const km=new T.MeshLambertMaterial({color:new T.Color(sc[0]*0.9,sc[1]*0.9,sc[2]*0.9)});
-   const hd2=new T.Mesh(new T.SphereGeometry(0.30,20,16),km);hd2.position.set(0,1.55,-0.02);hd2.scale.set(1.02,1.05,1.0);G.add(hd2);
-   const dr=new T.Mesh(new T.CylinderGeometry(0.26,0.5,0.95,20),km);dr.position.set(0,1.0,0);G.add(dr);
+   const hd2=new T.Mesh(new T.SphereGeometry(0.30,20,16),km);hd2.position.set(0,1.55,-0.02);hd2.scale.set(1.02,1.05,1.0);CG.add(hd2);
+   const dr=new T.Mesh(new T.CylinderGeometry(0.26,0.5,0.95,20),km);dr.position.set(0,1.0,0);CG.add(dr);
   }
  }
  if(cfg.acc){
@@ -2692,4 +2694,4 @@ LICENSE NOTES - third-party assets used by this app
    madjin/vrm-samples vroid/masc_vroid.vrm license Other, redistribution not granted.
 -->
 </body>
-</html>
+            </html>
