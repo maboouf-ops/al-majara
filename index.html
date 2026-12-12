@@ -2695,7 +2695,6 @@ const css=document.createElement("style");
 css.textContent=
 "#mjmap{position:fixed;inset:0;z-index:2147483000;background:linear-gradient(180deg,#0b1727,#122b45);display:none;flex-direction:column;direction:rtl;color:#fff;font:600 13px system-ui}"
 +"#mjmap.on{display:flex!important}"
-+"body.mapon #w4joy,body.mapon #w4enter,body.mapon #w4exit,body.mapon #w4menu,body.mapon #hd,body.mapon #w4lbl,body.mapon #w4z,body.mapon #w4tip,body.mapon #navdot}"
 +"#mjmap .mh{display:flex;align-items:center;gap:8px;padding:10px 12px;background:rgba(6,14,24,.85);border-bottom:1px solid rgba(232,194,122,.35)}"
 +"#mjmap .mh b{flex:1;text-align:center;font:800 15px system-ui;color:#f4e3b8}"
 +"#mjmap .mh button{background:rgba(255,255,255,.08);border:1px solid rgba(232,194,122,.5);color:#f4e3b8;border-radius:10px;padding:7px 11px;font:800 13px system-ui;cursor:pointer}"
@@ -2710,9 +2709,9 @@ R.innerHTML='<div class="mh"><button id="mjmapx">✕</button><b>الخريطة</
 document.body.appendChild(R);
 const cv=R.querySelector("#mjmapcv"), x=cv.getContext("2d");
 let zoom=0;const ZOOMS=[380,300,210,140];
-function open(){R.classList.add("on");document.body.classList.add("mapon");draw()}
-function close(){R.classList.remove("on");document.body.classList.remove("mapon")}
-R.querySelector("#mjmapx").onclick=close;
+function H(v){["w4joy","w4enter","w4exit","w4menu","hd","w4lbl","w4z"].forEach(function(i){var e=document.getElementById(i);if(e){if(v)e.setAttribute("d",e.style.display||"");e.style.display=v?"none":e.getAttribute("d")}})}
+function open(){R.classList.add("on");document.body.classList.add("mapon");H(1);draw()}
+function close(){R.classList.remove("on");document.body.classList.remove("mapon");H(0)}
 R.querySelector("#mjmapz").onclick=function(){zoom=(zoom+1)%ZOOMS.length;draw()};
 window.__mjMapOpen=open;
 function draw(){
