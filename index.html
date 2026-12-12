@@ -1085,6 +1085,7 @@ water.position.y=0.05;scene.add(water);
 
 /* ---------- المباني: نفس أشكال ملف المرجع (قاعدة + جسم + سقف هرمي/جملوني/مسطح + شبابيك + باب ودرجة + مدخنة) + تحسينات ---------- */
 const world=new T.Group();scene.add(world);
+const UHEMI=new T.SphereGeometry(1,18,12,0,Math.PI*2,0,Math.PI/2);
 const UBOX=new T.BoxGeometry(1,1,1),UCONE=new T.ConeGeometry(1,1,4),UCYL=new T.CylinderGeometry(1,1,1,12),USPH=new T.SphereGeometry(1,10,8);
 const BATCH={},GLOWM=[];
 const _e=new T.Euler(),_q=new T.Quaternion(),_v3=new T.Vector3(),_s3=new T.Vector3();
@@ -1099,9 +1100,9 @@ const CY=(c,x,y,z,r,h)=>pushB("cyl",UCYL,c,x,y,z,r,h,r,0,0,0);
 const CN=(c,x,y,z,r,h,ry)=>pushB("cone",UCONE,c,x,y,z,r,h,r,0,ry,0);
 const SP=(c,x,y,z,r)=>pushB("sph",USPH,c,x,y,z,r,r,r,0,0,0);
 function sr(seed){let s=(seed>>>0)||1;return function(){s=(s*1664525+1013904223)>>>0;return s/4294967296}}
-const WALLP=[0xefe6d2,0xd9b79a,0xc9d8e2,0xe4c8c8,0xd6d9bd,0xcbb99a,0xf2efe6,0xe3d3b6,0xbfa27e,0xa9c3cf,0xd8a9a0,0xc2b48f];
-const ROOFP=[0x8c5a3c,0x9c6a45,0x6d3f34,0x71717a,0x4f5a66,0xa8563f,0x2f4a6b,0x6b2f3f];
-const TRIMC=0xf7f1e3,STONEC=0xb3aa9a,WOODC=0x4a3a2a,GLASSC=0x9fd6ef,GOLDC=0xd9b25f;
+const WALLP=[0xe8cfa6,0xdcbb8e,0xf0ddb8,0xd2ac7e,0xc99a6b,0xe6d3ae,0xbfa07a,0xd9c39a,0xcbb28a,0xf2e4c4,0xb99a72,0xd6b184];
+const ROOFP=[0x6b4a2f,0x7a5533,0x5c3f28,0x2f5f5c,0x3b6b62,0x8a5a3a,0x4a3524,0x2b4f4c];
+const TRIMC=0xf6ecd8,STONEC=0xc7a982,WOODC=0x4a3a2a,GLASSC=0x9fd6ef,GOLDC=0xd9b25f;
 function buildOne(b,idx){
  const R=sr(idx*7919+13);
  const w=b.w,d=b.d,H=b.h,house=(b.t==="stg");
@@ -1113,8 +1114,8 @@ function buildOne(b,idx){
  const cn=(c,lx,ly,lz,r,hh)=>{const p=P(lx,ly,lz);CN(c,p[0],p[1],p[2],r,hh,(b.ry||0)+Math.PI/4)};
  const sp=(c,lx,ly,lz,r)=>{const p=P(lx,ly,lz);SP(c,p[0],p[1],p[2],r)};
  const gl=(lx,ly,lz,ww,hh,dd)=>{const p=P(lx,ly,lz);pushB("glass",UBOX,GLASSC,p[0],p[1],p[2],ww,hh,dd,0,b.ry||0,0)};
- const wallC = house? WALLP[Math.floor(R()*WALLP.length)] : new T.Color(b.c[0],b.c[1],b.c[2]).getHex();
- const roofC = house? ROOFP[Math.floor(R()*ROOFP.length)] : new T.Color(b.c[0]*0.55,b.c[1]*0.55,b.c[2]*0.55).getHex();
+ const wallC = WALLP[Math.floor(R()*WALLP.length)];
+ const roofC = ROOFP[Math.floor(R()*ROOFP.length)];
  const kind = house ? Math.floor(R()*3) : 2;
  /* قاعدة مدفونة + أرضية المدخل */
  bx(STONEC,0,-0.5,0,w+0.5,1.4,d+0.5);
@@ -1145,6 +1146,19 @@ function buildOne(b,idx){
   bx(TRIMC,0,H+0.52,-d/2-0.18,w+0.5,0.6,0.2);
   bx(TRIMC,w/2+0.18,H+0.52,0,0.2,0.6,d+0.5);
   bx(TRIMC,-w/2-0.18,H+0.52,0,0.2,0.6,d+0.5);
+  /* شرفات مسننة زي الحصن */
+  const nm=Math.max(2,Math.round(w/1.9)),nd=Math.max(2,Math.round(d/1.9));
+  for(let i=0;i<nm;i++){const lx=(i-(nm-1)/2)*(w/nm);
+   const p1=P(lx,H+0.85,d/2+0.18);BX(wallC,p1[0],p1[1],p1[2],0.55,0.5,0.3,0,b.ry||0);
+   const p2=P(lx,H+0.85,-d/2-0.18);BX(wallC,p2[0],p2[1],p2[2],0.55,0.5,0.3,0,b.ry||0);}
+  for(let i=0;i<nd;i++){const lz=(i-(nd-1)/2)*(d/nd);
+   const p3=P(w/2+0.18,H+0.85,lz);BX(wallC,p3[0],p3[1],p3[2],0.3,0.5,0.55,0,b.ry||0);
+   const p4=P(-w/2-0.18,H+0.85,lz);BX(wallC,p4[0],p4[1],p4[2],0.3,0.5,0.55,0,b.ry||0);}
+  if(!house){
+   const dp=P(0,H+0.35,0);
+   pushB("hemi",UHEMI,0xd9c39a,dp[0],dp[1],dp[2],w*0.3,w*0.24,d*0.3,0,b.ry||0,0);
+   const fp=P(0,H+0.35+w*0.24+0.18,0);SP(GOLDC,fp[0],fp[1],fp[2],0.18);
+  }
   cy(0xdfe3e8,w*0.26,H+1.2,-d*0.2,0.55,1.05);
   cy(0xb9c0c8,w*0.26,H+0.7,-d*0.2,0.62,0.16);
   bx(0xcfc7b6,-w*0.24,H+0.98,-d*0.22,1.5,1.6,1.7);
@@ -1183,6 +1197,12 @@ function buildOne(b,idx){
   bx(TRIMC,0,fh+0.5,d/2+1.05,w*0.58,0.08,0.08);
   for(let i=0;i<7;i++)bx(TRIMC,(i-3)*(w*0.58/7),fh+0.28,d/2+1.05,0.06,0.5,0.06);
  }
+ /* بوغانفيليا على الأركان */
+ if(house&&R()>0.35){
+  const sg=R()>0.5?1:-1,pb=P(sg*(w/2-0.4),H*0.55,d/2-0.3);
+  SP(0xc2486f,pb[0],pb[1],pb[2],0.55+R()*0.25);
+  SP(0xd4698c,pb[0]+0.3,pb[1]+0.4,pb[2]-0.1,0.4);
+ }
  /* بورتيكو للمباني الإدارية */
  if(!house){
   [-1,1].forEach(sg=>cy(0xf2ece0,sg*1.65,1.55,d/2+1.45,0.26,3.1));
@@ -1219,12 +1239,24 @@ BLDS.forEach((b,i)=>buildOne(b,i));
  const p1=new T.Mesh(new T.PlaneGeometry(7,64),pathM);p1.rotation.x=-Math.PI/2;p1.position.set(0,py+0.035,-16);world.add(p1);
  const p2=new T.Mesh(new T.PlaneGeometry(64,7),pathM);p2.rotation.x=-Math.PI/2;p2.position.set(0,py+0.035,-6);world.add(p2);
  const p3=new T.Mesh(new T.PlaneGeometry(7,48),pathM);p3.rotation.x=-Math.PI/2;p3.position.set(0,py+0.035,44);world.add(p3);
+ /* نجمة ذهبية ثمانية في نص الساحة */
+ (function(){
+  const gm=new T.MeshLambertMaterial({color:0xd4a24a,emissive:new T.Color(0.12,0.08,0.02)});
+  [0,Math.PI/4].forEach(a=>{
+   const sq=new T.Mesh(new T.PlaneGeometry(13,13),gm);
+   sq.rotation.x=-Math.PI/2;sq.rotation.z=a;sq.position.y=py+0.055;world.add(sq);
+  });
+  const rimS=new T.Mesh(new T.RingGeometry(7.6,8.0,64),mat([0xd4a24a]));
+  rimS.rotation.x=-Math.PI/2;rimS.position.y=py+0.058;world.add(rimS);
+ })();
  /* النافورة */
  const bowl=new T.Mesh(new T.CylinderGeometry(3.7,3.8,1.0,32,1,true),mat([0xbfb59b]));
  bowl.position.y=py+0.5;world.add(bowl);
  const bot=new T.Mesh(new T.CircleGeometry(3.7,32),mat([0x9e9584]));
  bot.rotation.x=-Math.PI/2;bot.position.y=py+0.04;world.add(bot);
- const wat=new T.Mesh(new T.CircleGeometry(3.45,40),new T.MeshLambertMaterial({color:0x4aa3c9,transparent:true,opacity:0.92}));
+ const watM=new T.MeshLambertMaterial({color:0x3aa9d6,transparent:true,opacity:0.92,emissive:new T.Color(0,0,0)});
+ if(window.__w4glow)window.__w4glow.push(watM);
+ const wat=new T.Mesh(new T.CircleGeometry(3.45,40),watM);
  wat.rotation.x=-Math.PI/2;wat.position.y=py+0.72;world.add(wat);
  const rim2=new T.Mesh(new T.RingGeometry(3.45,3.85,48),mat([0xd6cdb4]));
  rim2.rotation.x=-Math.PI/2;rim2.position.y=py+1.03;world.add(rim2);
@@ -1255,7 +1287,7 @@ BLDS.forEach((b,i)=>buildOne(b,i));
   const px=-66,pz=-52,py2=terrainH(px,pz);
   const rim=new T.Mesh(new T.CircleGeometry(15,40),mat([0.78,0.72,0.56]));
   rim.rotation.x=-Math.PI/2;rim.position.set(px,py2+0.04,pz);world.add(rim);
-  const wat2=new T.Mesh(new T.CircleGeometry(13.4,40),new T.MeshLambertMaterial({color:0x3f86b5,transparent:true,opacity:0.92}));
+  const wat2=new T.Mesh(new T.CircleGeometry(13.4,40),new T.MeshLambertMaterial({color:0x2fb5b0,transparent:true,opacity:0.92}));
   wat2.rotation.x=-Math.PI/2;wat2.position.set(px,py2+0.08,pz);world.add(wat2);
   for(let i=0;i<9;i++){const a=Math.random()*6.283,r=6+Math.random()*6;
    SP(0x8d8478,px+Math.cos(a)*r,py2+0.2,pz+Math.sin(a)*r,0.4+Math.random()*0.5)}
@@ -2296,30 +2328,38 @@ function build(T,scene,P){
  const skin=new T.MeshLambertMaterial({color:0xf7f7f7});
  const skinD=new T.MeshLambertMaterial({color:0xececec});
  /* جسم */
- const torso=mk(T,new T.CapsuleGeometry(0.20,0.34,10,20),skin,0,1.10,0);
- torso.scale.set(1.06,1,0.72);
- const hips=mk(T,new T.SphereGeometry(0.21,18,14),skin,0,0.86,0);
- hips.scale.set(1.12,0.8,0.78);
+ const torso=mk(T,new T.CapsuleGeometry(0.215,0.40,14,24),skin,0,1.10,0);
+ torso.scale.set(1.02,1,0.80);
+ const yoke=mk(T,new T.SphereGeometry(0.215,22,18),skin,0,1.26,0);
+ yoke.scale.set(1.02,0.66,0.80);
+ const waist=mk(T,new T.SphereGeometry(0.215,22,18),skin,0,0.96,0);
+ waist.scale.set(1.0,0.70,0.80);
+ const hips=mk(T,new T.SphereGeometry(0.215,20,16),skin,0,0.86,0);
+ hips.scale.set(1.06,0.86,0.84);
  const neck=mk(T,new T.CylinderGeometry(0.075,0.09,0.12,14),skin,0,1.34,0);
  const head=mk(T,new T.SphereGeometry(0.265,26,20),skin,0,1.55,0);
  head.scale.set(1,1.04,0.98);
  /* ذراعين */
  function arm(side){
-  const g=new T.Group();g.position.set(side*0.245,1.24,0);G.add(g);
-  const up=mk(T,new T.CapsuleGeometry(0.062,0.20,8,14),skin,0,-0.13,0,g);
-  const el=new T.Group();el.position.set(0,-0.26,0);g.add(el);
-  const lo=mk(T,new T.CapsuleGeometry(0.055,0.18,8,14),skin,0,-0.12,0,el);
-  const hand=mk(T,new T.SphereGeometry(0.075,16,12),skin,0,-0.26,0,el);
-  hand.scale.set(1,0.85,0.75);
+  const g=new T.Group();g.position.set(side*0.225,1.26,0);G.add(g);
+  mk(T,new T.SphereGeometry(0.072,20,16),skin,0,0,0,g);
+  const up=mk(T,new T.CapsuleGeometry(0.072,0.24,10,16),skin,0,-0.14,0,g);
+  const el=new T.Group();el.position.set(0,-0.28,0);g.add(el);
+  mk(T,new T.SphereGeometry(0.066,20,16),skin,0,0,0,el);
+  const lo=mk(T,new T.CapsuleGeometry(0.066,0.22,10,16),skin,0,-0.13,0,el);
+  const hand=mk(T,new T.SphereGeometry(0.082,18,14),skin,0,-0.27,0,el);
+  hand.scale.set(1,0.92,0.8);
   return {g:g,el:el};
  }
  function leg(side){
-  const g=new T.Group();g.position.set(side*0.105,0.84,0);G.add(g);
-  const th=mk(T,new T.CapsuleGeometry(0.088,0.22,8,14),skin,0,-0.15,0,g);
-  const kn=new T.Group();kn.position.set(0,-0.32,0);g.add(kn);
-  const sh=mk(T,new T.CapsuleGeometry(0.072,0.20,8,14),skin,0,-0.14,0,kn);
-  const ft=mk(T,new T.SphereGeometry(0.085,14,10),skin,0,-0.30,0.045,kn);
-  ft.scale.set(1,0.62,1.35);
+  const g=new T.Group();g.position.set(side*0.10,0.86,0);G.add(g);
+  mk(T,new T.SphereGeometry(0.098,20,16),skin,0,0.0,0,g);
+  const th=mk(T,new T.CapsuleGeometry(0.098,0.26,10,16),skin,0,-0.16,0,g);
+  const kn=new T.Group();kn.position.set(0,-0.34,0);g.add(kn);
+  mk(T,new T.SphereGeometry(0.079,20,16),skin,0,0,0,kn);
+  const sh=mk(T,new T.CapsuleGeometry(0.079,0.24,10,16),skin,0,-0.15,0,kn);
+  const ft=mk(T,new T.SphereGeometry(0.088,16,12),skin,0,-0.31,0.045,kn);
+  ft.scale.set(1,0.66,1.4);
   return {g:g,kn:kn};
  }
  const aL=arm(-1),aR=arm(1),lL=leg(-1),lR=leg(1);
