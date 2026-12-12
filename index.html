@@ -5,7 +5,7 @@
 <title>مجموعة المجرة الكشفية والإرشادية</title>
 <meta name="theme-color" content="#0b1727">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230b1727%22/%3E%3Cpath d=%22M32 9l6.6 13.4 14.8 2.2-10.7 10.4 2.5 14.7L32 42.8 18.8 49.7l2.5-14.7L10.6 24.6l14.8-2.2z%22 fill=%22%23e8c27a%22/%3E%3C/svg%3E">
+<link rel="icon" href="data:,">
 
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2693,8 +2693,9 @@ if(on&&hd) hd.hidden=true;
 if(window.__mjMap)return;window.__mjMap=1;
 const css=document.createElement("style");
 css.textContent=
-"#mjmap{position:fixed;inset:0;z-index:99960;background:linear-gradient(180deg,#0b1727,#122b45);display:none;flex-direction:column;direction:rtl;color:#fff;font:600 13px system-ui}"
-+"#mjmap.on{display:flex}"
+"#mjmap{position:fixed;inset:0;z-index:2147483000;background:linear-gradient(180deg,#0b1727,#122b45);display:none;flex-direction:column;direction:rtl;color:#fff;font:600 13px system-ui}"
++"#mjmap.on{display:flex!important}"
++"body.mapon #w4joy,body.mapon #w4enter,body.mapon #w4exit,body.mapon #w4menu,body.mapon #hd,body.mapon #w4lbl,body.mapon #w4z{display:none}"
 +"#mjmap .mh{display:flex;align-items:center;gap:8px;padding:10px 12px;background:rgba(6,14,24,.85);border-bottom:1px solid rgba(232,194,122,.35)}"
 +"#mjmap .mh b{flex:1;text-align:center;font:800 15px system-ui;color:#f4e3b8}"
 +"#mjmap .mh button{background:rgba(255,255,255,.08);border:1px solid rgba(232,194,122,.5);color:#f4e3b8;border-radius:10px;padding:7px 11px;font:800 13px system-ui;cursor:pointer}"
@@ -2703,23 +2704,23 @@ css.textContent=
 +"#mjmap .lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:4px;vertical-align:middle}";
 document.head.appendChild(css);
 const R=document.createElement("div"); R.id="mjmap";
-R.innerHTML='<div class="mh"><button id="mjmapx">✕</button><b>خريطة المجرة</b><button id="mjmapz">+</button></div>'
+R.innerHTML='<div class="mh"><button id="mjmapx">✕</button><b>الخريطة</b><button id="mjmapz">+</button></div>'
 +'<canvas id="mjmapcv"></canvas>'
-+'<div class="lg"><span><i style="background:#7fb069"></i>أراضي وحدائق</span><span><i style="background:#c9a227"></i>طرق</span><span><i style="background:#4bb3c4"></i>مياه</span><span><i style="background:#d9c7a8"></i>مباني</span><span><i style="background:#e05c4a"></i>أنت هنا</span></div>';
++'<div class="lg"><span><i style="background:#7fb069"></i>أراضي</span><span><i style="background:#c9a227"></i>طرق</span><span><i style="background:#4bb3c4"></i>مياه</span><span><i style="background:#d9c7a8"></i>مباني</span></div>';
 document.body.appendChild(R);
 const cv=R.querySelector("#mjmapcv"), x=cv.getContext("2d");
-let zoom=1;
-function open(){R.classList.add("on");draw()}
-function close(){R.classList.remove("on")}
+let zoom=0;const ZOOMS=[380,300,210,140];
+function open(){R.classList.add("on");document.body.classList.add("mapon");draw()}
+function close(){R.classList.remove("on");document.body.classList.remove("mapon")}
 R.querySelector("#mjmapx").onclick=close;
-R.querySelector("#mjmapz").onclick=function(){zoom=zoom>=2?1:zoom+0.5;draw()};
+R.querySelector("#mjmapz").onclick=function(){zoom=(zoom+1)%ZOOMS.length;draw()};
 window.__mjMapOpen=open;
 function draw(){
 const dpr=Math.min(3,window.devicePixelRatio||1);
 const W=cv.clientWidth||360,H=cv.clientHeight||500;
 cv.width=W*dpr;cv.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);
 const B=window.__w4blds||[],P=window.__w4P||{x:0,z:0,ang:0};
-const span=260/zoom;                 // world units across the short side
+const span=ZOOMS[zoom];
 const s=Math.min(W,H)/span;          // px per world unit
 const cx=W/2,cy=H/2;
 const px=wx=>cx+wx*s, pz=wz=>cy+wz*s;
@@ -2727,9 +2728,10 @@ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#1c3b2f");g.addColorSt
 x.fillStyle=g;x.fillRect(0,0,W,H);
 x.fillStyle="#5d7f4b";x.beginPath();x.arc(cx,cy,140*s,0,7);x.fill();
 x.fillStyle="#7d9a5a";x.beginPath();x.arc(cx,cy,118*s,0,7);x.fill();
-x.fillStyle="#4bb3c4";x.beginPath();x.ellipse(px(-58),pz(58),34*s,22*s,0.5,0,7);x.fill();
-x.fillStyle="#63c9d8";x.beginPath();x.ellipse(px(-58),pz(58),26*s,16*s,0.5,0,7);x.fill();
-x.strokeStyle="#c9a227";x.lineWidth=Math.max(4,9*s);x.lineCap="round";
+x.fillStyle="#3f6f4a";x.beginPath();x.arc(px(-42.5),pz(-73.6),15*s,0,7);x.fill();
+x.fillStyle="#4bb3c4";x.beginPath();x.arc(px(-42.5),pz(-73.6),12*s,0,7);x.fill();
+x.fillStyle="#63c9d8";x.beginPath();x.arc(px(-42.5),pz(-73.6),8.6*s,0,7);x.fill();
+x.strokeStyle="#c9a227";x.lineWidth=Math.max(4,9*s);
 [62,112,160].forEach(function(r){x.beginPath();x.arc(cx,cy,r*s,0,7);x.stroke()});
 for(let i=0;i<12;i++){
 const a=i/12*Math.PI*2;
@@ -2738,6 +2740,7 @@ x.beginPath();x.moveTo(px(Math.cos(a)*26),pz(Math.sin(a)*26));x.lineTo(px(Math.c
 x.fillStyle="#e6e2d8";x.beginPath();x.arc(cx,cy,26*s,0,7);x.fill();
 x.fillStyle="#cfe3ea";x.beginPath();x.arc(cx,cy,9*s,0,7);x.fill();
 x.strokeStyle="#e8c27a";x.lineWidth=2;x.beginPath();x.arc(cx,cy,26*s,0,7);x.stroke();
+const LAB=[];
 B.forEach(function(b){
 const w=b.w*s,d=b.d*s;
 x.save();x.translate(px(b.x),pz(b.z));x.rotate(-(b.ry||0));
@@ -2746,8 +2749,22 @@ x.strokeStyle="rgba(0,0,0,.45)";x.lineWidth=1;
 x.beginPath();x.rect(-w/2,-d/2,w,d);x.fill();x.stroke();
 x.fillStyle="rgba(20,30,45,.55)";x.beginPath();x.rect(-w/2+d*0.06,-d/2+d*0.10,w*0.28,d*0.22);x.fill();
 x.restore();
-if(b.t==="adm"||b.w>=11){x.fillStyle="#0b1727";x.font="700 "+Math.max(8,10*zoom)+"px system-ui";x.textAlign="center";
-x.fillText(b.n,px(b.x),pz(b.z)-d*0.55-3);}
+if(b.t==="adm"||b.w>=11){
+const dl=Math.hypot(b.x,b.z)||1,ox=b.x/dl,oz=b.z/dl;
+LAB.push({n:b.n,x:px(b.x+ox*(b.w*0.9+16)),y:pz(b.z+oz*(b.d*0.9+16)),by:pz(b.z)});}
+});
+const mx=px(P.x),my=pz(P.z),taken=[{x:mx-26,y:my-16,w:52,h:34}];
+x.font="700 "+Math.max(8,9+zoom*2)+"px system-ui";x.textAlign="center";
+LAB.forEach(function(L){
+const w=x.measureText(L.n).width+6,h=13;
+let ly=L.y, tries=0;
+function hit(cx,cy){return taken.some(function(r){return Math.abs(cx-r.x)<(r.w+w)/2&&Math.abs(cy-r.y)<(r.h+h)/2})}
+while(tries<5&&hit(L.x,ly)){ly-=(h+3)*(tries%2?1:-1);tries++}
+if(hit(L.x,ly))return;
+taken.push({x:L.x,y:ly,w:w,h:h});
+x.strokeStyle="rgba(11,23,39,.55)";x.lineWidth=1;x.beginPath();x.moveTo(L.x,ly+h/2);x.lineTo(L.x,L.by);x.stroke();
+x.fillStyle="rgba(244,227,184,.95)";x.fillRect(L.x-w/2,ly-h/2,w,h);
+x.fillStyle="#0b1727";x.fillText(L.n,L.x,ly+4);
 });
 const ang=P.ang||0;
 x.save();x.translate(px(P.x),pz(P.z));x.rotate(-ang);
@@ -2781,4 +2798,4 @@ LICENSE NOTES - third-party assets used by this app
    madjin/vrm-samples vroid/masc_vroid.vrm license Other, redistribution not granted.
 -->
 </body>
- </html>
+</html>
