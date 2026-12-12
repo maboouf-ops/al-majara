@@ -2346,10 +2346,12 @@ function applyCfg(c){
   if(isGirl&&(cfg.hijab==="hijab"||cfg.hijab==="niqab")){
    const hc=SHIRTC[Math.min(SHIRTC.length-1,(cfg.hijabShirt==null?cfg.shirt:cfg.hijabShirt)|0)]||SHIRTC[0];
    const fm=new T.MeshLambertMaterial({color:new T.Color(hc[0],hc[1],hc[2])});
-   const shell=new T.Mesh(new T.SphereGeometry(0.288,28,22),fm);
-   shell.position.set(0,1.57,-0.02);shell.scale.set(1.03,1.07,1.03);CG.add(shell);
-   const drape=new T.Mesh(new T.CylinderGeometry(0.215,0.345,0.56,22),fm);
-   drape.position.set(0,1.24,-0.02);CG.add(drape);
+   const shell=new T.Mesh(new T.SphereGeometry(0.280,26,20),fm);
+   shell.position.set(0,1.575,-0.015);shell.scale.set(1.02,1.06,1.03);CG.add(shell);
+   const jaw=new T.Mesh(new T.CylinderGeometry(0.200,0.172,0.17,20),fm);
+   jaw.position.set(0,1.435,-0.012);jaw.scale.set(1,1,0.94);CG.add(jaw);
+   const drape=new T.Mesh(new T.CylinderGeometry(0.180,0.208,0.36,22),fm);
+   drape.position.set(0,1.16,-0.012);drape.scale.set(1,1,0.90);CG.add(drape);
    const faceP=new T.Mesh(new T.SphereGeometry(0.20,22,18),parts.skin);
    faceP.position.set(0,1.585,0.205);faceP.scale.set(0.70,0.80,0.52);CG.add(faceP);
    if(cfg.hijab==="niqab"){
@@ -2364,8 +2366,10 @@ function applyCfg(c){
   if(isGirl&&cfg.hijab==="khimar"){
    const kc=SHIRTC[Math.min(SHIRTC.length-1,(cfg.hijabShirt==null?cfg.shirt:cfg.hijabShirt)|0)]||SHIRTC[0];
    const km=new T.MeshLambertMaterial({color:new T.Color(kc[0]*0.94,kc[1]*0.94,kc[2]*0.94)});
-   const hd2=new T.Mesh(new T.SphereGeometry(0.292,24,18),km);hd2.position.set(0,1.56,-0.02);hd2.scale.set(1.03,1.06,1.02);CG.add(hd2);
-   const dr=new T.Mesh(new T.CylinderGeometry(0.235,0.50,0.98,22),km);dr.position.set(0,1.02,-0.01);CG.add(dr);
+   const hd2=new T.Mesh(new T.SphereGeometry(0.280,26,20),km);hd2.position.set(0,1.575,-0.015);hd2.scale.set(1.02,1.06,1.03);CG.add(hd2);
+   const kj=new T.Mesh(new T.CylinderGeometry(0.200,0.172,0.17,20),km);kj.position.set(0,1.435,-0.012);kj.scale.set(1,1,0.94);CG.add(kj);
+   const dr=new T.Mesh(new T.CylinderGeometry(0.185,0.225,0.52,22),km);dr.position.set(0,1.09,-0.012);dr.scale.set(1,1,0.90);CG.add(dr);
+   const bk=new T.Mesh(new T.BoxGeometry(0.36,0.62,0.08),km);bk.position.set(0,0.86,-0.16);CG.add(bk);
    const kf=new T.Mesh(new T.SphereGeometry(0.20,22,18),parts.skin);
    kf.position.set(0,1.585,0.215);kf.scale.set(0.70,0.80,0.52);CG.add(kf);
   }
