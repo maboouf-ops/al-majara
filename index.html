@@ -1980,7 +1980,7 @@ staleCheck();
    +'<button id="gBoy" style="flex:1;max-width:150px;padding:18px 8px;border-radius:16px;border:2px solid #ffffff33;background:#ffffff08;color:#ffffff88;font:700 15px system-ui">👦 ولد</button>'
    +'</div><p id="gNote" style="opacity:0;color:#ffd98f;font-size:12px;margin:12px 0 0">موديل الولد لسه مش جاهز — بنجهزه وننزّله قريب. اختار بنت دلوقتي.</p>';
   w.appendChild(box); document.body.appendChild(w);
-  box.querySelector("#gBoy").onclick=function(){ box.querySelector("#gNote").style.opacity="1"; };
+  box.querySelector("#gBoy").onclick=function(){ c.g="boy"; save(c); window.__avatarCfg=c; apply(c); w.remove(); creator(c); };
   box.querySelector("#gGirl").onclick=function(){ c.g="girl"; save(c); window.__avatarCfg=c; apply(c); w.remove(); creator(c); };
  }
 
