@@ -2436,16 +2436,16 @@ function applyCfg(c){
   }
   if(isGirl&&(cfg.hijab==="hijab"||cfg.hijab==="niqab")){
    const fm=new T.MeshLambertMaterial({color:new T.Color(sc[0],sc[1],sc[2])});
-   const shell=new T.Mesh(new T.SphereGeometry(0.295,22,18),fm);
-   shell.position.set(0,1.57,-0.015);shell.scale.set(1.02,1.06,1.02);G.add(shell);
-   const drape=new T.Mesh(new T.CylinderGeometry(0.20,0.30,0.42,18),fm);
-   drape.position.set(0,1.30,-0.01);G.add(drape);
+   const shell=new T.Mesh(new T.SphereGeometry(0.285,26,20,Math.PI*1.5+0.42,Math.PI*2-0.84),fm);
+   shell.position.set(0,1.57,-0.02);shell.scale.set(1.03,1.07,1.02);G.add(shell);
+   const drape=new T.Mesh(new T.CylinderGeometry(0.21,0.31,0.44,18),fm);
+   drape.position.set(0,1.29,-0.01);G.add(drape);
    const faceP=new T.Mesh(new T.SphereGeometry(0.20,20,16),parts.skin);
-   faceP.position.set(0,1.575,0.135);faceP.scale.set(0.82,0.95,0.55);G.add(faceP);
+   faceP.position.set(0,1.585,0.115);faceP.scale.set(0.78,0.90,0.72);G.add(faceP);
    if(cfg.hijab==="niqab"){
-    const nm=new T.MeshLambertMaterial({color:new T.Color(0.06,0.06,0.08)});
-    const mask=new T.Mesh(new T.SphereGeometry(0.185,20,16),nm);
-    mask.position.set(0,1.52,0.15);mask.scale.set(0.78,0.72,0.5);G.add(mask);
+    const nm=new T.MeshLambertMaterial({color:new T.Color(0.05,0.05,0.07)});
+    const mask=new T.Mesh(new T.SphereGeometry(0.19,20,16),nm);
+    mask.position.set(0,1.50,0.15);mask.scale.set(0.84,0.66,0.72);G.add(mask);
    }
   }
   if(isGirl&&cfg.hijab==="khimar"){
@@ -2472,7 +2472,7 @@ function tick(){
  if(!ready||!G)return;
  const P=window.__w4P;if(!P)return;
  G.position.set(P.x,P.y,P.z);
- G.rotation.y=P.ang||0;
+ G.rotation.y=(P.ang||0)+(window.__mqYawAdd||0);
  const sp=P.spd||0,w=P.walk||0;
  const sw=Math.sin(w*2.6),amp=Math.min(1,sp/3.6);
  parts.lL.g.rotation.x=sw*0.55*amp;parts.lR.g.rotation.x=-sw*0.55*amp;
@@ -2557,9 +2557,9 @@ window.MJ_CAT={
   gG.onclick=function(){ cfg.g="girl"; save(); paintGender(); paintBody(); };
   gcol.append(gB,gG);
   /* اللوحة */
-  const panel=el("div","position:absolute;left:8px;right:8px;bottom:96px;max-height:33vh;display:flex;flex-direction:column;gap:6px;pointer-events:auto");
-  const tabs=el("div","display:flex;gap:4px;background:"+PANEL+";border:1px solid rgba(232,194,122,.35);border-radius:12px;padding:4px");
-  const body=el("div","background:"+PANEL+";border:1px solid rgba(232,194,122,.35);border-radius:14px;padding:8px;overflow:auto");
+  const panel=el("div","position:absolute;left:8px;right:8px;bottom:118px;max-height:32vh;display:flex;flex-direction:column;gap:5px;pointer-events:auto;background:"+PANEL+";border:1px solid rgba(232,194,122,.4);border-radius:16px;padding:6px");
+  const tabs=el("div","display:flex;gap:4px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);border-radius:12px;padding:4px;flex:0 0 auto");
+  const body=el("div","background:transparent;padding:2px;overflow-y:auto;overflow-x:hidden;flex:1 1 auto;min-height:0;-webkit-overflow-scrolling:touch");
   panel.append(tabs,body);
   /* الشريط السفلي */
   const bottom=el("div","position:absolute;bottom:0;left:0;right:0;padding:8px 10px 12px;display:flex;flex-direction:column;gap:6px;background:linear-gradient(0deg,rgba(6,14,24,.97),rgba(6,14,24,.6));pointer-events:auto");
@@ -2581,14 +2581,17 @@ window.MJ_CAT={
     ring=[rg,fl]; window.__crRing=ring;
    }
   }catch(e){}
-  const rot=el("div","position:absolute;left:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;pointer-events:auto");
+  const rot=el("div","display:flex;gap:4px;justify-content:center;margin-bottom:2px");
   [["⟲",-0.7],["⟳",0.7]].forEach(function(p){
    const b=el("div","width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 20px system-ui;color:#f4e3b8;background:rgba(11,23,39,.85);border:1.5px solid rgba(232,194,122,.55);cursor:pointer",p[0]);
    b.onclick=function(){ camYaw=(camYaw||0)+p[1]; if(window.__w4cam) window.__w4cam(camYaw,0.13); };
    rot.appendChild(b);
   });
-  R.append(top,gcol,panel,bottom,rot); document.body.appendChild(R); document.body.classList.add("cron");
-  if(window.__w4cd) window.__w4cd(12.5); if(window.__w4cam) window.__w4cam(0,0.13);
+  panel.appendChild(rot);
+  R.append(top,gcol,panel,bottom); document.body.appendChild(R); document.body.classList.add("cron");
+  if(window.__w4cd) window.__w4cd(6.2); if(window.__w4cam) window.__w4cam(0,0.13);
+  const cvs=[].slice.call(document.querySelectorAll("canvas")).map(function(c){ const o=c.style.transform; c.style.transform="translateY(-16vh)"; return [c,o]; });
+  const restoreCanvas=function(){ cvs.forEach(function(p){ p[0].style.transform=p[1]||""; }); };
 
   function paintGender(){
    [["boy",gB],["girl",gG]].forEach(function(p){
@@ -2689,8 +2692,8 @@ window.MJ_CAT={
     body.appendChild(nb);
    }
   }
-  back.onclick=function(){ restore(); document.body.classList.remove("cron"); if(window.__w4cd) window.__w4cd(3.6); camYaw=0; if(window.__w4cam) window.__w4cam(0,0.16); if(window.__crRing){window.__crRing.forEach(function(o){o.parentNode&&o.parentNode.removeChild(o)});window.__crRing=null;} R.remove(); };
-  ok.onclick=function(){ cfg.name=(nameIn.value||"").slice(0,24); save(); restore(); document.body.classList.remove("cron"); if(window.__w4cd) window.__w4cd(3.6); camYaw=0; if(window.__w4cam) window.__w4cam(0,0.16); if(window.__crRing){window.__crRing.forEach(function(o){o.parentNode&&o.parentNode.removeChild(o)});window.__crRing=null;} R.remove(); };
+  back.onclick=function(){ restore(); restoreCanvas(); document.body.classList.remove("cron"); if(window.__w4cd) window.__w4cd(3.6); camYaw=0; if(window.__w4cam) window.__w4cam(0,0.16); if(window.__crRing){window.__crRing.forEach(function(o){o.parentNode&&o.parentNode.removeChild(o)});window.__crRing=null;} R.remove(); };
+  ok.onclick=function(){ cfg.name=(nameIn.value||"").slice(0,24); save(); restore(); restoreCanvas(); document.body.classList.remove("cron"); if(window.__w4cd) window.__w4cd(3.6); camYaw=0; if(window.__w4cam) window.__w4cam(0,0.16); if(window.__crRing){window.__crRing.forEach(function(o){o.parentNode&&o.parentNode.removeChild(o)});window.__crRing=null;} R.remove(); };
   nameIn.oninput=function(){ cfg.name=nameIn.value.slice(0,24); };
   rnd.onclick=function(){
    const D=CAT[cfg.g]||{}; const cl=(D.clothes||[])[Math.floor(Math.random()*(D.clothes||[]).length)];
