@@ -2240,7 +2240,8 @@ function build(T,scene,P){
  }
  const aL=arm(-1),aR=arm(1),lL=leg(-1),lR=leg(1);
  const clothG=new T.Group();G.add(clothG);
- parts={torso:torso,head:head,neck:neck,aL:aL,aR:aR,lL:lL,lR:lR,skin:skin,skinD:skinD,sh:sh,chest:chest,waist:waist,hips:hips,clothG:clothG};
+ const hairG=new T.Group();head.add(hairG);
+ parts={torso:torso,head:head,neck:neck,aL:aL,aR:aR,lL:lL,lR:lR,skin:skin,skinD:skinD,sh:sh,chest:chest,waist:waist,hips:hips,clothG:clothG,hairG:hairG};
  const face=new T.Group();head.add(face);face.position.set(0,-0.02,0.252);
  parts.face=face;
  ready=true;window.__mqReady=true;
@@ -2294,17 +2295,19 @@ function applyCfg(c){
   if(cfg.mouth!=null&&!wearHijab){const mo=new T.Mesh(new T.BoxGeometry(0.048,0.009,0.014),new T.MeshBasicMaterial({color:0xb5837c}));
   mo.position.set(0,-0.082,0.004);parts.face.add(mo);}
  }
- if(cfg.hairOn!==false&&cfg.hair!=null){
+ clearGroup(parts.hairG);
+ if(cfg.hairOn!==false&&cfg.hair!=null&&!((cfg.g==='girl')&&(cfg.hijab==='hijab'||cfg.hijab==='niqab'||cfg.hijab==='khimar'))){
   const hc=HAIRC[Math.min(HAIRC.length-1,cfg.hair|0)]||HAIRC[0];
-  const hm=new T.MeshLambertMaterial({color:new T.Color(hc[0],hc[1],hc[2])});
+  const H=parts.hairG;
+ const hm=new T.MeshLambertMaterial({color:new T.Color(hc[0],hc[1],hc[2])});
   const cap2=new T.Mesh(new T.SphereGeometry(0.292,24,18,0,Math.PI*2,0,Math.PI*0.46),hm);
-  cap2.position.set(0,0.040,-0.014);cap2.scale.set(1.0,0.95,1.0);parts.head.add(cap2);
+  cap2.position.set(0,0.040,-0.014);cap2.scale.set(1.0,0.95,1.0);H.add(cap2);
   const hl=new T.Mesh(new T.SphereGeometry(0.286,22,14,0,Math.PI*2,Math.PI*0.32,Math.PI*0.14),hm);
-  hl.position.set(0,0.040,0.004);parts.head.add(hl);
-  [-1,1].forEach(s=>{const sb=new T.Mesh(new T.BoxGeometry(0.045,0.13,0.06),hm);sb.position.set(s*0.245,-0.02,0.02);parts.head.add(sb);});
+  hl.position.set(0,0.040,0.004);H.add(hl);
+  [-1,1].forEach(s=>{const sb=new T.Mesh(new T.BoxGeometry(0.045,0.13,0.06),hm);sb.position.set(s*0.245,-0.02,0.02);H.add(sb);});
   if(cfg.hairStyle==="long"){
-   const bk=new T.Mesh(new T.SphereGeometry(0.30,20,16),hm);bk.position.set(0,-0.10,-0.06);bk.scale.set(1.0,1.25,0.95);parts.head.add(bk);
-   const dr=new T.Mesh(new T.CylinderGeometry(0.26,0.30,0.34,18),hm);dr.position.set(0,-0.30,-0.05);parts.head.add(dr);
+   const bk=new T.Mesh(new T.SphereGeometry(0.30,20,16),hm);bk.position.set(0,-0.10,-0.06);bk.scale.set(1.0,1.25,0.95);H.add(bk);
+   const dr=new T.Mesh(new T.CylinderGeometry(0.26,0.30,0.34,18),hm);dr.position.set(0,-0.30,-0.05);H.add(dr);
   }
  }
  function torsoShape(mat,prof,dz){
@@ -2321,8 +2324,8 @@ function applyCfg(c){
   if(isGirl){
    const body=torsoShape(cm,[[0.246,0.80],[0.226,0.97],[0.196,1.07],[0.184,1.15],[0.202,1.25],[0.196,1.30],[0.140,1.345],[0.098,1.358]],0.86);
    [-1,1].forEach(function(sd){
-    const sl=new T.Mesh(new T.CylinderGeometry(0.105,0.092,0.20,16),cm);
-    sl.position.set(sd*0.205,1.16,0);CG.add(sl);
+    const sl=new T.Mesh(new T.CylinderGeometry(0.112,0.095,0.22,16),cm);
+    sl.position.set(sd*0.200,1.20,0);CG.add(sl);
    });
    const long=(kind==="dress"||kind==="abaya");
    const sk=new T.Mesh(new T.CylinderGeometry(0.225,long?0.40:0.36,long?0.96:0.86,24),cm);
@@ -2330,8 +2333,8 @@ function applyCfg(c){
   }else{
    const body=torsoShape(cm,[[0.258,0.80],[0.242,0.97],[0.216,1.07],[0.206,1.15],[0.224,1.25],[0.216,1.30],[0.152,1.345],[0.104,1.358]],0.90);
    [-1,1].forEach(function(sd){
-    const sl=new T.Mesh(new T.CylinderGeometry(0.112,0.098,0.21,16),cm);
-    sl.position.set(sd*0.210,1.15,0);CG.add(sl);
+    const sl=new T.Mesh(new T.CylinderGeometry(0.122,0.100,0.24,16),cm);
+    sl.position.set(sd*0.205,1.19,0);CG.add(sl);
    });
    const trouMat=new T.MeshLambertMaterial({color:new T.Color(0.22,0.26,0.36)});
    const pelvis=new T.Mesh(new T.CylinderGeometry(0.205,0.150,0.20,20),trouMat);
@@ -2341,26 +2344,30 @@ function applyCfg(c){
    const rp=lp.clone();rp.position.x=0.098;CG.add(rp);
   }
   if(isGirl&&(cfg.hijab==="hijab"||cfg.hijab==="niqab")){
-   const fm=new T.MeshLambertMaterial({color:new T.Color(sc[0],sc[1],sc[2])});
+   const hc=SHIRTC[Math.min(SHIRTC.length-1,(cfg.hijabShirt==null?cfg.shirt:cfg.hijabShirt)|0)]||SHIRTC[0];
+   const fm=new T.MeshLambertMaterial({color:new T.Color(hc[0],hc[1],hc[2])});
    const shell=new T.Mesh(new T.SphereGeometry(0.288,28,22),fm);
    shell.position.set(0,1.57,-0.02);shell.scale.set(1.03,1.07,1.03);CG.add(shell);
-   const drape=new T.Mesh(new T.CylinderGeometry(0.20,0.32,0.42,20),fm);
-   drape.position.set(0,1.30,-0.02);CG.add(drape);
+   const drape=new T.Mesh(new T.CylinderGeometry(0.215,0.345,0.56,22),fm);
+   drape.position.set(0,1.24,-0.02);CG.add(drape);
    const faceP=new T.Mesh(new T.SphereGeometry(0.20,22,18),parts.skin);
    faceP.position.set(0,1.585,0.205);faceP.scale.set(0.70,0.80,0.52);CG.add(faceP);
    if(cfg.hijab==="niqab"){
     const nm=new T.MeshLambertMaterial({color:new T.Color(0.06,0.06,0.09)});
     const mask=new T.Mesh(new T.SphereGeometry(0.20,22,18),nm);
-    mask.position.set(0,1.515,0.215);mask.scale.set(0.70,0.46,0.52);CG.add(mask);
+    mask.position.set(0,1.495,0.215);mask.scale.set(0.72,0.44,0.52);CG.add(mask);
     const eye=new T.MeshLambertMaterial({color:new T.Color(0.06,0.06,0.09)});
     const band=new T.Mesh(new T.BoxGeometry(0.20,0.035,0.02),eye);
     band.position.set(0,1.585,0.315);CG.add(band);
    }
   }
   if(isGirl&&cfg.hijab==="khimar"){
-   const km=new T.MeshLambertMaterial({color:new T.Color(sc[0]*0.9,sc[1]*0.9,sc[2]*0.9)});
-   const hd2=new T.Mesh(new T.SphereGeometry(0.30,20,16),km);hd2.position.set(0,1.55,-0.02);hd2.scale.set(1.02,1.05,1.0);CG.add(hd2);
-   const dr=new T.Mesh(new T.CylinderGeometry(0.26,0.5,0.95,20),km);dr.position.set(0,1.0,0);CG.add(dr);
+   const kc=SHIRTC[Math.min(SHIRTC.length-1,(cfg.hijabShirt==null?cfg.shirt:cfg.hijabShirt)|0)]||SHIRTC[0];
+   const km=new T.MeshLambertMaterial({color:new T.Color(kc[0]*0.94,kc[1]*0.94,kc[2]*0.94)});
+   const hd2=new T.Mesh(new T.SphereGeometry(0.292,24,18),km);hd2.position.set(0,1.56,-0.02);hd2.scale.set(1.03,1.06,1.02);CG.add(hd2);
+   const dr=new T.Mesh(new T.CylinderGeometry(0.235,0.50,0.98,22),km);dr.position.set(0,1.02,-0.01);CG.add(dr);
+   const kf=new T.Mesh(new T.SphereGeometry(0.20,22,18),parts.skin);
+   kf.position.set(0,1.585,0.215);kf.scale.set(0.70,0.80,0.52);CG.add(kf);
   }
  }
  if(cfg.acc){
@@ -2543,7 +2550,7 @@ window.MJ_CAT={
     if(cfg.g==="girl"&&(D.hijab||[]).length){
      body.appendChild(el("div","font:800 9px system-ui;color:"+GOLD+";margin:8px 0 4px","غطاء الرأس"));
      body.appendChild(grid(D.hijab,cfg.hijabId,function(it){
-      cfg.hijabId=it.id; cfg.hijab=it.hijab; cfg.shirt=it.shirt; save(); paintBody();
+      cfg.hijabId=it.id; cfg.hijab=it.hijab; cfg.hijabShirt=it.shirt; save(); paintBody();
      }));
     }
     body.appendChild(el("div","font:800 9px system-ui;color:"+GOLD+";margin:8px 0 4px","ألوان الملابس"));
