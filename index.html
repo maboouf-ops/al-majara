@@ -2261,7 +2261,7 @@ staleCheck();
  const lerp = (a,b,t)=>a+(b-a)*t;
  const mix = (c1,c2,t)=>[lerp(c1[0],c2[0],t),lerp(c1[1],c2[1],t),lerp(c1[2],c2[2],t)];
  const css = c=>"rgb("+c.map(v=>Math.round(clamp(v,0,1)*255)).join(",")+")";
- const NIGHT={top:[0.03,0.05,0.13],mid:[0.07,0.10,0.21],bot:[0.13,0.17,0.30]};
+ const NIGHT={top:[0.06,0.10,0.22],mid:[0.13,0.19,0.34],bot:[0.22,0.30,0.46]};
  const DAY  ={top:[0.42,0.69,0.90],mid:[0.61,0.80,0.93],bot:[0.92,0.97,1.00]};
  const DUSK ={top:[0.33,0.24,0.46],mid:[0.86,0.55,0.45],bot:[1.00,0.79,0.56]};
 
@@ -2286,17 +2286,19 @@ staleCheck();
   if(e.sun){
    const ang=(h-6)/12*Math.PI;
    e.sun.position.set(Math.cos(ang)*90, Math.max(4, elev*110), Math.sin(ang)*60);
-   e.sun.intensity = 0.12 + 1.05*d;
+   e.sun.intensity = 0.34 + 0.86*d;
    const warm = clamp(1-dayF*1.6,0,1);
-   e.sun.color.setRGB(1, lerp(1,0.86,warm), lerp(1,0.68,warm));
+   const moon = clamp(1-dayF*2.2,0,1);
+   e.sun.color.setRGB(lerp(1,0.72,moon), lerp(1,0.80,moon), lerp(1,0.98,moon));
+   e.sun.intensity = 0.34 + 0.86*d;
   }
-  if(e.hemi) e.hemi.intensity = 0.18 + 0.80*d;
-  if(e.amb) e.amb.intensity = 0.10 + 0.22*d;
+  if(e.hemi) e.hemi.intensity = 0.52 + 0.46*d;
+  if(e.amb) e.amb.intensity = 0.42 + 0.10*d;
   if(e.scene && e.scene.fog){
    e.scene.fog.color.setRGB(sky.mid[0]*0.95, sky.mid[1]*0.97, sky.mid[2]*1.0);
   }
   if(e.hemi && e.hemi.color){
-   e.hemi.color.setRGB(lerp(0.10,0.81,d), lerp(0.14,0.89,d), lerp(0.28,0.97,d));
+   e.hemi.color.setRGB(lerp(0.42,0.81,d), lerp(0.50,0.89,d), lerp(0.72,0.97,d));
   }
   if(window.__w4sky){const nf=Math.max(0,1-d*2.4);if(window.__w4sky.stars){window.__w4sky.stars.material.opacity=0.95*nf;window.__w4sky.stars.visible=nf>0.05}if(window.__w4sky.moon){window.__w4sky.moon.material.opacity=nf;window.__w4sky.moon.visible=nf>0.05}}
   if(window.__w4glow){const g=Math.max(0,1-d*2.2);window.__w4glow.forEach(function(m){m.emissive.setRGB(1.0*g,0.74*g,0.38*g)})}
@@ -2418,7 +2420,8 @@ function applyCfg(c){
  }
  /* هدوم */
  if(cfg.cloth!==false&&cfg.shirt!=null){
-  const sc=SHIRTC[Math.min(SHIRTC.length-1,cfg.shirt|0)]||SHIRTC[0];
+  let sc=SHIRTC[Math.min(SHIRTC.length-1,cfg.shirt|0)]||SHIRTC[0];
+  if(cfg.shirtHex&&/^#[0-9a-f]{6}$/i.test(cfg.shirtHex)){ const hx=cfg.shirtHex.slice(1); sc=[parseInt(hx.slice(0,2),16)/255,parseInt(hx.slice(2,4),16)/255,parseInt(hx.slice(4,6),16)/255]; }
   const cm=new T.MeshLambertMaterial({color:new T.Color(sc[0],sc[1],sc[2])});
   const kind=cfg.outfit||"top";
   const body=new T.Mesh(new T.CapsuleGeometry(0.215,0.36,10,20),cm);
@@ -2538,7 +2541,7 @@ window.MJ_CAT={
   const gG=el("div","width:62px;height:62px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 12px system-ui;cursor:pointer;background:"+PANEL,'<div style="font-size:22px">👧</div>بنت');
   gcol.append(gB,gG);
   /* اللوحة */
-  const panel=el("div","position:absolute;top:80px;right:8px;width:min(56%,218px);max-height:47vh;display:flex;flex-direction:column;gap:6px;pointer-events:auto");
+  const panel=el("div","position:absolute;left:8px;right:8px;bottom:96px;max-height:33vh;display:flex;flex-direction:column;gap:6px;pointer-events:auto");
   const tabs=el("div","display:flex;gap:4px;background:"+PANEL+";border:1px solid rgba(232,194,122,.35);border-radius:12px;padding:4px");
   const body=el("div","background:"+PANEL+";border:1px solid rgba(232,194,122,.35);border-radius:14px;padding:8px;overflow:auto");
   panel.append(tabs,body);
@@ -2550,7 +2553,8 @@ window.MJ_CAT={
   nameIn.placeholder="اسمك في اللعبة..."; nameIn.value=cfg.name||"";
   const ok=btn("flex:0 0 auto;background:linear-gradient(180deg,#f2d089,#d9a94f);color:#20160a;border:0;border-radius:14px;padding:11px 14px","✓ تأكيد الاختيار");
   brow.append(rnd,rst,ok); bottom.append(nameIn,brow);
-  R.append(top,gcol,panel,bottom); document.body.appendChild(R);
+  R.append(top,gcol,panel,bottom); document.body.appendChild(R); document.body.classList.add("cron");
+  if(window.__w4cd) window.__w4cd(8.6); if(window.__w4cam) window.__w4cam(0,0.13);
 
   function paintGender(){
    [["boy",gB],["girl",gG]].forEach(function(p){
@@ -2574,7 +2578,7 @@ window.MJ_CAT={
    c.onclick=onPick; return c;
   }
   function grid(list,cur,onPick){
-   const g=el("div","display:grid;grid-template-columns:repeat(3,1fr);gap:5px");
+   const g=el("div","display:grid;grid-template-columns:repeat(4,1fr);gap:5px");
    list.forEach(function(it){ g.appendChild(itemCard(it,cur===it.id,function(){ onPick(it); })); });
    return g;
   }
@@ -2615,6 +2619,7 @@ window.MJ_CAT={
      b.title=s.nm; b.onclick=function(){ const hex=s.hex; cfg.shirtHex=hex; cfg.cloth=true; if(window.__setShirtHex) window.__setShirtHex(hex); save(); };
      cs.appendChild(b);
     });
+    body.appendChild(cs);
     body.appendChild(el("div","font:800 9px system-ui;color:"+GOLD+";margin:8px 0 4px","الإكسسوارات"));
     body.appendChild(grid(D.acc||[],cfg.acc,function(it){ cfg.acc=(cfg.acc===it.acc?null:it.acc); save(); paintBody(); }));
    } else if(tab==="look"){
@@ -2650,8 +2655,8 @@ window.MJ_CAT={
     body.appendChild(nb);
    }
   }
-  back.onclick=function(){ restore(); R.remove(); };
-  ok.onclick=function(){ cfg.name=(nameIn.value||"").slice(0,24); save(); restore(); R.remove(); };
+  back.onclick=function(){ restore(); document.body.classList.remove("cron"); if(window.__w4cd) window.__w4cd(3.6); R.remove(); };
+  ok.onclick=function(){ cfg.name=(nameIn.value||"").slice(0,24); save(); restore(); document.body.classList.remove("cron"); if(window.__w4cd) window.__w4cd(3.6); R.remove(); };
   nameIn.oninput=function(){ cfg.name=nameIn.value.slice(0,24); };
   rnd.onclick=function(){
    const D=CAT[cfg.g]||{}; const cl=(D.clothes||[])[Math.floor(Math.random()*(D.clothes||[]).length)];
@@ -2671,6 +2676,47 @@ window.MJ_CAT={
  }
  window.__openLook2=open;
  window.__openLook=open;
+})();
+
+/* ===== زر الـ ٣ نقط + نقل أزرار الشريط الجانبي جواه ===== */
+(function(){
+ const st=document.createElement("style");
+ st.textContent=
+  "#w4menu{position:fixed;top:10px;right:10px;left:auto;width:46px;height:46px;border-radius:13px;"
+ +"border:1.5px solid rgba(232,194,122,.6);background:rgba(11,23,39,.9);color:#f4e3b8;font:900 20px/1 system-ui;"
+ +"z-index:9997;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px #0007;cursor:pointer}"
+ +"#w4menu:active{background:#e8c27a;color:#0b1727}"
+ +"#navdot{display:none!important}"
+ +"#w4top{position:static!important;inset:auto!important;width:100%;box-sizing:border-box;text-align:center;margin:0 0 6px;font:700 14px system-ui}"
+ +"#hd .w4mrow{display:flex;gap:8px;margin:0 0 6px}"
+ +"#hd .w4mrow button{flex:1;text-align:center!important;justify-content:center!important}"
+ +"body.cron #w4menu,body.cron #hd,body.cron #navdot,body.cron #w4joy,body.cron #w4z,body.cron #w4tip,body.cron #w4enter,body.cron #w4exit{display:none!important}";
+ document.head.appendChild(st);
+
+ let hd=null,tries=0;
+ function build(){
+  hd=document.getElementById("hd");
+  const top=document.getElementById("w4top");
+  if(!hd){ if(tries++<80) return setTimeout(build,250); return; }
+  hd.hidden=true;
+  const btn=document.createElement("div"); btn.id="w4menu"; btn.setAttribute("role","button"); btn.setAttribute("aria-label","القائمة"); btn.textContent="⋮";
+  document.body.appendChild(btn);
+  btn.onclick=function(e){ e.stopPropagation(); hd.hidden=!hd.hidden; };
+  if(top){ top.textContent="🗺 منظر علوي"; hd.appendChild(top); }
+  const zin=document.getElementById("w4zin"), zout=document.getElementById("w4zout");
+  if(zin&&zout){
+   const row=document.createElement("div"); row.className="w4mrow";
+   [zin,zout].forEach(function(b){ b.style.display="block"; b.style.width="100%"; b.style.height="40px"; b.style.borderRadius="12px"; row.appendChild(b); });
+   hd.appendChild(row);
+  }
+ }
+ build();
+ /* لو اللوحة اتقفلت من غير الزرار، نظّف الحالة */
+ setInterval(function(){
+  const on=!!document.getElementById("cr2");
+  document.body.classList.toggle("cron",on);
+  if(on&&hd) hd.hidden=true;
+ },500);
 })();
 
 let sid=null;try{sid=localStorage.getItem(KEY+"-s")}catch(e){}
