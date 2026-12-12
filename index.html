@@ -2327,43 +2327,41 @@ function build(T,scene,P){
  G=new T.Group();scene.add(G);window.__mqRoot=G;
  const skin=new T.MeshLambertMaterial({color:0xf7f7f7});
  const skinD=new T.MeshLambertMaterial({color:0xececec});
- /* جسم */
- const torso=mk(T,new T.CapsuleGeometry(0.215,0.40,14,24),skin,0,1.10,0);
- torso.scale.set(1.02,1,0.80);
- const yoke=mk(T,new T.SphereGeometry(0.215,22,18),skin,0,1.26,0);
- yoke.scale.set(1.02,0.66,0.80);
- const waist=mk(T,new T.SphereGeometry(0.215,22,18),skin,0,0.96,0);
- waist.scale.set(1.0,0.70,0.80);
- const hips=mk(T,new T.SphereGeometry(0.215,20,16),skin,0,0.86,0);
- hips.scale.set(1.06,0.86,0.84);
- const neck=mk(T,new T.CylinderGeometry(0.075,0.09,0.12,14),skin,0,1.34,0);
- const head=mk(T,new T.SphereGeometry(0.265,26,20),skin,0,1.55,0);
+ /* جسم: سلاسل كرات متداخلة عشان السطح يطلع متصل من غير خطوط */
+ function chain(parent,x0,y0,z0,x1,y1,z1,r0,r1,n,sz){
+  for(let i=0;i<n;i++){
+   const t=n===1?0:i/(n-1);
+   const r=r0+(r1-r0)*t;
+   const s=mk(T,new T.SphereGeometry(r,18,14),skin,x0+(x1-x0)*t,y0+(y1-y0)*t,z0+(z1-z0)*t,parent);
+   s.scale.set(1,1,sz||1);
+  }
+ }
+ const torso=new T.Group();G.add(torso);
+ chain(torso,0,0.84,0,0,1.32,0,0.205,0.208,10,0.82);
+ const neck=mk(T,new T.CylinderGeometry(0.075,0.095,0.10,14),skin,0,1.36,0);
+ const head=mk(T,new T.SphereGeometry(0.265,26,20),skin,0,1.57,0);
  head.scale.set(1,1.04,0.98);
  /* ذراعين */
  function arm(side){
-  const g=new T.Group();g.position.set(side*0.225,1.26,0);G.add(g);
-  mk(T,new T.SphereGeometry(0.072,20,16),skin,0,0,0,g);
-  const up=mk(T,new T.CapsuleGeometry(0.072,0.24,10,16),skin,0,-0.14,0,g);
+  const g=new T.Group();g.position.set(side*0.215,1.26,0);G.add(g);
+  chain(g,0,0,0,0,-0.28,0,0.082,0.070,6,1);
   const el=new T.Group();el.position.set(0,-0.28,0);g.add(el);
-  mk(T,new T.SphereGeometry(0.066,20,16),skin,0,0,0,el);
-  const lo=mk(T,new T.CapsuleGeometry(0.066,0.22,10,16),skin,0,-0.13,0,el);
-  const hand=mk(T,new T.SphereGeometry(0.082,18,14),skin,0,-0.27,0,el);
+  chain(el,0,0,0,0,-0.26,0,0.070,0.074,6,1);
+  const hand=mk(T,new T.SphereGeometry(0.085,18,14),skin,0,-0.28,0,el);
   hand.scale.set(1,0.92,0.8);
   return {g:g,el:el};
  }
  function leg(side){
   const g=new T.Group();g.position.set(side*0.10,0.86,0);G.add(g);
-  mk(T,new T.SphereGeometry(0.098,20,16),skin,0,0.0,0,g);
-  const th=mk(T,new T.CapsuleGeometry(0.098,0.26,10,16),skin,0,-0.16,0,g);
+  chain(g,0,0.02,0,0,-0.34,0,0.108,0.090,7,1);
   const kn=new T.Group();kn.position.set(0,-0.34,0);g.add(kn);
-  mk(T,new T.SphereGeometry(0.079,20,16),skin,0,0,0,kn);
-  const sh=mk(T,new T.CapsuleGeometry(0.079,0.24,10,16),skin,0,-0.15,0,kn);
-  const ft=mk(T,new T.SphereGeometry(0.088,16,12),skin,0,-0.31,0.045,kn);
+  chain(kn,0,0,0,0,-0.30,0,0.090,0.072,7,1);
+  const ft=mk(T,new T.SphereGeometry(0.088,16,12),skin,0,-0.32,0.05,kn);
   ft.scale.set(1,0.66,1.4);
   return {g:g,kn:kn};
  }
  const aL=arm(-1),aR=arm(1),lL=leg(-1),lR=leg(1);
- parts={torso:torso,hips:hips,head:head,neck:neck,aL:aL,aR:aR,lL:lL,lR:lR,skin:skin,skinD:skinD};
+ parts={torso:torso,head:head,neck:neck,aL:aL,aR:aR,lL:lL,lR:lR,skin:skin,skinD:skinD};
  /* ملامح اختيارية + هدوم (بتتبني على حسب اختيار المستخدم) */
  const face=new T.Group();head.add(face);face.position.set(0,-0.02,0.235);
  parts.face=face;
