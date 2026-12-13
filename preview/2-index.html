@@ -13524,5 +13524,112 @@ console.log('hire pass ready');
 }catch(e){ console.warn('hireblock',e&&e.message); }
 })();
 </script>
+
+<script>
+/* NB PERF 3: دمج كل الساكن في بافر واحد بلون في الـvertex */
+(function(){ try{
+  window.__nbMergeStats={state:'idle'};
+  function isDynamic(o){
+    let p=o;
+    while(p&&p!==scene){
+      if(p.userData&&(p.userData.newModel||p.userData.nbKeep)) return true;
+      if(p.name&&/walk|person|char|avatar|player/i.test(p.name)) return true;
+      p=p.parent;
+    }
+    return false;
+  }
+  const CELL=26;
+  function mergeAll(){
+    const classes=new Map(); let before=0, skipped=0, removed=0, made=0;
+    scene.updateMatrixWorld(true);
+    scene.traverse(function(o){
+      if(!o.isMesh||o.isSkinnedMesh) return;
+      if(!o.visible) return;
+      if(isDynamic(o)){ skipped++; return; }
+      const g=o.geometry; if(!g||!g.attributes||!g.attributes.position) return;
+      const m=Array.isArray(o.material)?o.material[0]:o.material; if(!m) return;
+      if(m.transparent||m.alphaTest>0||m.map||m.vertexColors) { skipped++; return; }
+      const col=m.color? m.color.clone() : new THREE.Color(0xcccccc);
+      /* خانة على الشبكة عشان القص بالكاميرا يشتغل */
+      let cx=0, cz=0;
+      try{ const bb=new THREE.Box3().setFromObject(o); cx=Math.floor(((bb.min.x+bb.max.x)/2)/CELL); cz=Math.floor(((bb.min.z+bb.max.z)/2)/CELL); }catch(e){}
+      const key=cx+','+cz+'|'+(o.castShadow?1:0)+'|'+(o.receiveShadow?1:0);
+      let c=classes.get(key); if(!c){ c={cast:o.castShadow,recv:o.receiveShadow,geos:[],victims:[]}; classes.set(key,c); }
+      const gg=g.clone(); gg.applyMatrix4(o.matrixWorld);
+      const n=gg.attributes.position.count;
+      if(!gg.index){ const arr=new Uint32Array(n); for(let q=0;q<n;q++) arr[q]=q; gg.setIndex(new THREE.BufferAttribute(arr,1)); }
+      const ca=new Float32Array(n*3);
+      for(let q=0;q<n;q++){ ca[q*3]=col.r; ca[q*3+1]=col.g; ca[q*3+2]=col.b; }
+      gg.setAttribute('color',new THREE.BufferAttribute(ca,3));
+      c.geos.push(gg); c.victims.push(o); before++;
+    });
+    classes.forEach(function(c){
+      if(c.geos.length<2){ c.geos.forEach(function(g){ g.dispose(); }); return; }
+      let n=0, ic=0; c.geos.forEach(function(g){ n+=g.attributes.position.count; ic+=g.index.count; });
+      const pos=new Float32Array(n*3), nor=new Float32Array(n*3), col=new Float32Array(n*3), idx=new Uint32Array(ic);
+      let p3=0, i3=0, vOff=0;
+      c.geos.forEach(function(g){
+        pos.set(g.attributes.position.array,p3);
+        if(g.attributes.normal) nor.set(g.attributes.normal.array,p3);
+        col.set(g.attributes.color.array,p3);
+        const I=g.index.array; for(let q=0;q<I.length;q++) idx[i3+q]=I[q]+vOff;
+        i3+=I.length; vOff+=g.attributes.position.count; p3+=g.attributes.position.count*3;
+        g.dispose();
+      });
+      const mg=new THREE.BufferGeometry();
+      mg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+      mg.setAttribute('normal',new THREE.BufferAttribute(nor,3));
+      mg.setAttribute('color',new THREE.BufferAttribute(col,3));
+      mg.setIndex(new THREE.BufferAttribute(idx,1));
+      mg.computeBoundingSphere();
+      const mat=new THREE.MeshLambertMaterial({vertexColors:true});
+      const mesh=new THREE.Mesh(mg,mat);
+      mesh.castShadow=c.cast; mesh.receiveShadow=c.recv; mesh.matrixAutoUpdate=false; mesh.frustumCulled=true;
+      scene.add(mesh); made++;
+      c.victims.forEach(function(o){ if(o.parent){ o.parent.remove(o); removed++; } });
+    });
+    window.__nbMergeStats={state:'done',before:before,mergedMeshes:made,removed:removed,skipped:skipped,classes:classes.size};
+    return window.__nbMergeStats;
+  }
+  window.__nbMerge=mergeAll;
+  /* بعد ما العالم يخلص يتبني، وكمان مرة تانية كشبكة أمان */
+  function go(){ try{ mergeAll(); }catch(e){ window.__nbMergeErr=String(e&&e.message||e); } }
+  if(document.readyState==='complete') { setTimeout(go,4000); } else { window.addEventListener('load',function(){ setTimeout(go,4000); }); }
+  setTimeout(go,9000); setTimeout(go,16000);
+  }catch(e){ window.__nbMergeErr=String(e&&e.message||e); }
+})(); 
+</script>
+
+
+<script>
+/* NB PERF 4: الظل — المباني بس، خريطة واحدة 1024، وتتحسب مرة واحدة */
+(function(){ try{
+  function tuneShadows(){
+    try{
+      if(typeof renderer==='undefined'||!renderer) return false;
+      renderer.shadowMap.type=THREE.PCFShadowMap;
+      const v=new THREE.Vector3();
+      let casters=0, off=0;
+      scene.traverse(function(o){
+        if(o.isLight&&o.shadow){
+          try{ o.shadow.mapSize.set(1024,1024); o.shadow.camera.updateProjectionMatrix&&o.shadow.camera.updateProjectionMatrix(); }catch(e){}
+        }
+        if(!o.isMesh) return;
+        let b; try{ b=new THREE.Box3().setFromObject(o); }catch(e){ return; }
+        const w1=b.max.x-b.min.x, h1=b.max.y-b.min.y, d1=b.max.z-b.min.z;
+        const big=(w1>6||h1>5||d1>6);
+        if(o.castShadow&&!big){ o.castShadow=false; off++; }
+        if(o.castShadow) casters++;
+      });
+      renderer.shadowMap.autoUpdate=false;
+      renderer.shadowMap.needsUpdate=true;
+      window.__nbShadow={casters:casters,off:off,frozen:true};
+      return true;
+    }catch(e){ window.__nbShadowErr=String(e&&e.message||e); return true; }
+  }
+  setTimeout(tuneShadows,11000); setTimeout(tuneShadows,18000);
+  }catch(e){ window.__nbShadowErr=String(e&&e.message||e); }
+})(); 
+</script>
 </body>
 </html>
