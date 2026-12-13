@@ -12593,6 +12593,7 @@ for(let x=-36;x<=36;x+=0.9) for(let z=-40;z<=-34;z+=0.9) cell(x,z);
 /* two approaches from the plaza's north side */
 strip([0,-19],[-28,-34.5],1.8);
 strip([0,-19],[28,-34.5],1.8);
+strip([2,-33],[15,-38.5],1.9);
 const cells=[]; for(const k in paved){ if(paved[k]) cells.push(paved[k]); }
 window.__nbPathCells=cells.length;
 if(!cells.length) return;
@@ -12647,7 +12648,7 @@ console.log('path pass ready cells='+cells.length+' lamps='+lamps);
 (function(){
 try{
 if(typeof PLACES==='undefined'||typeof placeShell!=='function') return;
-const B={id:'bank',name:'بنك عالم المجرة',x:0,z:-44,w:14,d:10,h:7,wall:0x9d9583,accent:0x4c5a68,faceCenter:true};
+const B={id:'bank',name:'بنك عالم المجرة',x:15,z:-44,w:14,d:10,h:7,wall:0x9d9583,accent:0x4c5a68,faceCenter:true};
 if(!PLACES.some(function(p){return p.id==='bank'})) PLACES.push(B);
 function faceInfo(o){
  const ax=Math.abs(o.x), az=Math.abs(o.z);
@@ -12692,8 +12693,9 @@ B.center={x:B.x,z:B.z};
  g2.font="700 60px 'Noto Kufi Arabic',Tahoma,sans-serif"; g2.fillText('بنك عالم المجرة',256,58);
  g2.font="400 22px Tahoma,sans-serif"; g2.fillStyle='#d8cfba'; g2.fillText('AL MAJARA BANK',256,104);
  const tex=new THREE.CanvasTexture(c); tex.anisotropy=8;
+ const signBack=new THREE.Mesh(new THREE.PlaneGeometry(7.0,1.75),mat(0x2b3442)); signBack.position.set(0,4.25,0.34); G.add(signBack);
  const sign=new THREE.Mesh(new THREE.PlaneGeometry(6.6,1.55),new THREE.MeshBasicMaterial({map:tex,toneMapped:false}));
- sign.position.set(0,3.95,0.10); G.add(sign);
+ sign.position.set(0,4.25,0.40); G.add(sign);
  /* lamps on the forecourt */
  [-4.2,4.2].forEach(function(cx){
   const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.09,2.8,8),mat(0x3a3f47)); pole.position.set(cx,1.4,3.4); G.add(pole);
@@ -12731,10 +12733,10 @@ function buildBankInterior(){
  const strip=new THREE.Mesh(new THREE.PlaneGeometry(ROOM_W-0.2,1.0),mat(0x8f2f3a));
  strip.rotation.x=-Math.PI/2; strip.position.set(0,0.03,ROOM_D/2-1.6); g.add(strip);
  /* teller counter across the back */
- put(4.6,0.95,0.75,0x6b4f36,0,0.48,-ROOM_D/2+1.1);
- put(4.8,0.12,0.95,0xd8d2c2,0,1.0,-ROOM_D/2+1.1);
- put(4.6,0.55,0.10,0x3f4b57,0,1.42,-ROOM_D/2+1.32);
- [-1.4,0,1.4].forEach(function(cx){
+ put(2.60,0.95,0.75,0x6b4f36,0.10,0.48,-ROOM_D/2+1.1);
+ put(2.75,0.12,0.95,0xd8d2c2,0.10,1.0,-ROOM_D/2+1.1);
+ put(2.60,0.55,0.10,0x3f4b57,0.10,1.42,-ROOM_D/2+1.32);
+ [-0.70,0.90].forEach(function(cx){
   put(1.05,0.05,0.42,0x3f4b57,cx,1.06,-ROOM_D/2+0.85);
   for(let i=0;i<4;i++) put(0.03,0.42,0.03,0xb9b2a2,cx-0.36+i*0.24,1.28,-ROOM_D/2+0.78);
  });
@@ -12745,12 +12747,12 @@ function buildBankInterior(){
  cg.fillStyle='#f4d79a'; cg.textAlign='center'; cg.textBaseline='middle';
  cg.font="700 46px 'Noto Kufi Arabic',Tahoma,sans-serif"; cg.fillText('بنك عالم المجرة',256,56);
  const ct=new THREE.CanvasTexture(cc);
- const cboard=new THREE.Mesh(new THREE.PlaneGeometry(3.0,0.64),new THREE.MeshBasicMaterial({map:ct,toneMapped:false}));
- cboard.position.set(0,2.25,-ROOM_D/2+0.14); g.add(cboard);
+ const cboard=new THREE.Mesh(new THREE.PlaneGeometry(2.05,0.46),new THREE.MeshBasicMaterial({map:ct,toneMapped:false}));
+ cboard.position.set(0.10,2.25,-ROOM_D/2+0.14); g.add(cboard);
  /* staff behind the counter */
  if(typeof counterFigure==='function'){
-  counterFigure(0x1f2f45,-1.1,-ROOM_D/2+1.9,Math.PI);
-  counterFigure(0x1f2f45,1.1,-ROOM_D/2+1.9,Math.PI);
+  counterFigure(0x1f2f45,-0.70,-ROOM_D/2+1.9,Math.PI);
+  counterFigure(0x1f2f45,0.90,-ROOM_D/2+1.9,Math.PI);
  }
  /* admin office on the left, behind a glass partition */
  put(0.08,0.14,2.6,0x3f4b57,-ROOM_W/2+2.4,2.02,-ROOM_D/2+2.4);
@@ -12762,23 +12764,41 @@ function buildBankInterior(){
  put(1.75,0.08,0.9,0x8a6a45,-ROOM_W/2+1.25,0.76,-ROOM_D/2+2.2);
  put(0.5,0.55,0.5,0x2b3542,-ROOM_W/2+1.25,0.28,-ROOM_D/2+3.4);
  put(1.0,1.6,0.35,0x3f4b57,-ROOM_W/2+0.35,0.8,-ROOM_D/2+3.9);
- /* vault door on the right wall: steel frame, circular door, wheel, keypad */
- put(0.30,2.3,1.5,0x5c6672,ROOM_W/2-0.15,1.15,-ROOM_D/2+2.3);
- const door=new THREE.Mesh(new THREE.CylinderGeometry(0.62,0.62,0.18,20),mat(0x8e99a6));
- door.rotation.z=Math.PI/2; door.position.set(ROOM_W/2-0.34,1.15,-ROOM_D/2+2.3); g.add(door);
+ /* الخزنة أوضة مقفولة في الركن الخلفي اليمين — الباب هو اللي شايل اللوحة والقاعدة */
+ const VX1=1.55, VX2=3.60, VZ1=-3.05, VZ2=-0.45;   /* داخل أوضة الخزنة */
+ put(0.12,ROOM_H,2.60,0xcfc7b4,VX1,ROOM_H/2,(VZ1+VZ2)/2);           /* الحاجز بين القاعة والخزنة */
+ put(0.60,ROOM_H,0.12,0xcfc7b4,VX1+0.30,ROOM_H/2,VZ2);              /* وش الأوضة شمال الباب */
+ put(0.50,ROOM_H,0.12,0xcfc7b4,VX2-0.25,ROOM_H/2,VZ2);              /* وش الأوضة يمين الباب */
+ /* الباب الحديد المقفول */
+ const vaultDoor=new THREE.Group(); vaultDoor.position.set((VX1+0.60+VX2-0.50)/2,0,VZ2); g.add(vaultDoor);
+ const leaf=new THREE.Mesh(new THREE.BoxGeometry(0.95,2.25,0.10),mat(0x5c6672)); leaf.position.y=1.13; vaultDoor.add(leaf);
+ const leafRib=new THREE.Mesh(new THREE.BoxGeometry(0.80,0.10,0.14),mat(0x3d4650)); leafRib.position.set(0,1.35,0); vaultDoor.add(leafRib);
+ const handle=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,0.26,8),mat(0xc9a227)); handle.rotation.x=Math.PI/2; handle.position.set(0.33,1.05,0.10); vaultDoor.add(handle);
+ const lockPlate=new THREE.Mesh(new THREE.BoxGeometry(0.20,0.26,0.06),mat(0x222a33)); lockPlate.position.set(0.33,1.45,0.06); vaultDoor.add(lockPlate);
+ /* لوحة الرمز جنب الباب */
+ put(0.22,0.30,0.06,0x222a33,VX2-0.28,1.45,VZ2+0.09);
+ const keypad=new THREE.Mesh(new THREE.PlaneGeometry(0.15,0.20),new THREE.MeshBasicMaterial({color:0x8fe0b0,toneMapped:false}));
+ keypad.position.set(VX2-0.28,1.45,VZ2+0.125); g.add(keypad);
+ /* جوّه الخزنة: باب حديد دايرة على الحيطة، ومنصتين بالنحاس */
+ const bigDoor=new THREE.Mesh(new THREE.CylinderGeometry(0.60,0.60,0.16,20),mat(0x8e99a6));
+ bigDoor.rotation.x=Math.PI/2; bigDoor.position.set((VX1+VX2)/2,1.20,VZ1+0.16); g.add(bigDoor);
  for(let i=0;i<4;i++){
-  const sp=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.06,0.62),mat(0x5c6672));
-  sp.position.set(ROOM_W/2-0.44,1.15,-ROOM_D/2+2.3); sp.rotation.x=i*Math.PI/4; g.add(sp);
+  const sp=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.05,0.60),mat(0x5c6672));
+  sp.position.set((VX1+VX2)/2,1.20,VZ1+0.26); sp.rotation.z=i*Math.PI/4; g.add(sp);
  }
- put(0.10,0.34,0.24,0x222a33,ROOM_W/2-0.06,1.62,-ROOM_D/2+1.35);
- const keypad=new THREE.Mesh(new THREE.PlaneGeometry(0.20,0.28),new THREE.MeshBasicMaterial({color:0x8fe0b0}));
- keypad.rotation.y=-Math.PI/2; keypad.position.set(ROOM_W/2-0.12,1.62,-ROOM_D/2+1.35); g.add(keypad);
- /* two plinths inside the vault alcove, plaques read zero for now */
- [[-0.55,0x8f2f3a,'أرباح المباني'],[0.55,0x2f5a8f,'رصيد البنك']].forEach(function(p){
-  put(0.72,0.62,0.72,0xbfb6a0,ROOM_W/2-1.15,0.31,-ROOM_D/2+2.3+p[0]);
-  const plate=new THREE.Mesh(new THREE.PlaneGeometry(0.62,0.16),mat(p[1]));
-  plate.rotation.y=-Math.PI/2; plate.position.set(ROOM_W/2-1.52,0.52,-ROOM_D/2+2.3+p[0]); g.add(plate);
+ const plinths=[[-0.35,0x8f2f3a,'أرباح المباني'],[0.35,0x2f5a8f,'رصيد البنك']];
+ plinths.forEach(function(p,pi){
+  const px=(VX1+VX2)/2+p[0];
+  put(0.62,0.62,0.62,0xbfb6a0,px,0.31,VZ1+0.85);
+  const plate=new THREE.Mesh(new THREE.PlaneGeometry(0.54,0.14),mat(p[1]));
+  plate.position.set(px,0.52,VZ1+1.17); g.add(plate);
+  /* كومة عملات على المنصة — الأرقام بتتحط عليها بعد ما الحساب يشتغل */
+  for(let k=0;k<5;k++){
+   const coin=new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.17,0.045,14),mat(0xd9b44a));
+   coin.position.set(px,0.64+k*0.05,VZ1+0.85); g.add(coin);
+  }
  });
+ window.__bankVault={door:vaultDoor,open:false};
  /* ceiling lamps */
  [[-1.6,0.6],[1.6,0.6]].forEach(function(p){
   const rod=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,0.34,6),mat(0x2b3038)); rod.position.set(p[0],ROOM_H-0.22,p[1]); g.add(rod);
@@ -12832,12 +12852,22 @@ function exitBank(){
   if(inBank&&typeof player!=='undefined'){
    const dDoor=Math.hypot(player.x-ROOM_POS.x,player.z-(ROOM_POS.z+ROOM_D/2));
    const dCounter=Math.hypot(player.x-ROOM_POS.x,player.z-(ROOM_POS.z-ROOM_D/2+1.6));
-   const dVault=Math.hypot(player.x-(ROOM_POS.x+ROOM_W/2-0.9),player.z-(ROOM_POS.z-ROOM_D/2+2.3));
+   const dVault=Math.hypot(player.x-(ROOM_POS.x+2.62),player.z-(ROOM_POS.z-0.45));
    const dDesk=Math.hypot(player.x-(ROOM_POS.x-ROOM_W/2+1.4),player.z-(ROOM_POS.z-ROOM_D/2+2.2));
    let n=null;
    if(dDoor<1.7) n={label:'اخرج من البنك',icon:'🚪',act:function(){ exitBank(); }};
    else if(dCounter<2.4) n={label:'الكاونتر — خدمات البنك',icon:'🏦',act:function(){ if(typeof toast==='function') toast('الكاونتر: الإيداع والسحب بيتبنوا بعد رد الإدارة على أسئلة البنك'); }};
-   else if(dVault<2.0) n={label:'خزنة البنك — الرمز السري لسه',icon:'🔐',act:function(){ if(typeof toast==='function') toast('الخزنة مقفولة — الرمز السري هيتحدد بعد ما الإدارة ترد'); }};
+   else if(dVault<1.9) n={label:'باب الخزنة — للإدارة والمسؤول المالي',icon:'🔐',act:function(){
+     let r=''; try{ r=myRole(); }catch(e){}
+     if(r==='owner'||r==='fin'){
+       if(window.__bankVault&&!window.__bankVault.open){ window.__bankVault.open=true; if(window.__bankVault.door) window.__bankVault.door.visible=false;
+         if(typeof toast==='function') toast('اتفتح باب الخزنة'); }
+       else { window.__bankVault.open=false; if(window.__bankVault.door) window.__bankVault.door.visible=true;
+         if(typeof toast==='function') toast('اتقفل باب الخزنة'); }
+     } else {
+       if(typeof toast==='function') toast('الخزنة دي للإدارة والمسؤول المالي بس');
+     }
+   }};
    else if(dDesk<1.9) n={label:'مكتب إدارة البنك',icon:'🗄️',act:function(){ if(typeof toast==='function') toast('مكتب الإدارة: الموافقة على القروض بتتبني في المرحلة الجاية'); }};
    if(n){
     near=n;
